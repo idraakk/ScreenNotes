@@ -132,3 +132,19 @@ const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'bas
 export function sortNotes(notes, order) {
   const byDate = (a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id);
   const byTime = (a, b) => a.time - b.time || byDate(a, b);
+  const byVideo = (a, b) => collator.compare(a.videoTitle, b.videoTitle)
+    || a.videoId.localeCompare(b.videoId) || byTime(a, b);
+
+  if (order === 'playlist') {
+    const playlists = new Map();
+    for (const note of notes) {
+      if (!playlists.has(note.playlistId)) playlists.set(note.playlistId, { title: '', positions: new Map() });
+      const playlist = playlists.get(note.playlistId);
+      if (note.playlistTitle) playlist.title = note.playlistTitle;
+      if (note.playlistIndex) {
+        const previous = playlist.positions.get(note.videoId) ?? Infinity;
+        playlist.positions.set(note.videoId, Math.min(previous, note.playlistIndex));
+      }
+    }
+    return [...notes].sort((a, b) => {
+      const left = playlists.get(a.playlistId);
