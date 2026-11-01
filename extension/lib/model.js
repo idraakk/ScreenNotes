@@ -40,3 +40,17 @@ export function topicName(value) {
 
 export function topicId(value) {
   return topicName(value).toLowerCase();
+}
+
+export function noteFields(input) {
+  return {
+    label: clean(input.label, 120),
+    body: clean(input.body, 4000),
+    tags: parseTags(Array.isArray(input.tags) ? input.tags : []),
+    favorite: input.favorite === true,
+    review: input.review === true,
+    prompt: clean(input.prompt, 500)
+  };
+}
+
+export function normalizeMarks(value) {
