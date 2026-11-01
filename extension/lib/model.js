@@ -23,3 +23,20 @@ export function watchUrl(note) {
 export function parseTags(value) {
   const unique = new Map();
   for (const item of value) {
+    const tag = clean(item, 36).replace(/^#+/, '').trim();
+    if (tag && !unique.has(tag.toLowerCase())) unique.set(tag.toLowerCase(), tag);
+    if (unique.size === 12) break;
+  }
+  return [...unique.values()];
+}
+
+function clean(value, limit) {
+  return typeof value === 'string' ? value.trim().slice(0, limit) : '';
+}
+
+export function topicName(value) {
+  return typeof value === 'string' ? value.normalize('NFC').trim().replace(/\s+/g, ' ').slice(0, 80).trimEnd() : '';
+}
+
+export function topicId(value) {
+  return topicName(value).toLowerCase();
