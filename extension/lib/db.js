@@ -66,3 +66,21 @@ async function transaction(names, mode, run) {
     tx.onabort = () => reject(tx.error || new Error('Storage operation was interrupted.'));
   });
   try {
+    const value = await run(tx);
+    await done;
+    return value;
+  } catch (error) {
+    try { tx.abort(); } catch { /* Transaction may already be closed. */ }
+    await done.catch(() => {});
+    throw error;
+  }
+}
+
+const libraryStores = ['notes', 'topics', 'preferences', 'folders'];
+
+async function libraryData(tx) {
+  const [notes, topics, preference, folders] = await Promise.all([
+    result(tx.objectStore('notes').getAll()), result(tx.objectStore('topics').getAll()),
+    result(tx.objectStore('preferences').get('last-topic')), result(tx.objectStore('folders').getAll())
+  ]);
+  return { notes, topics, folders, lastTopicId: preference?.value || '' };
