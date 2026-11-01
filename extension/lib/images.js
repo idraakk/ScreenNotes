@@ -24,3 +24,12 @@ export async function makePreview(blob) {
   const bitmap = await createImageBitmap(blob);
   try {
     if (bitmap.width * bitmap.height > 32_000_000) throw new Error('The image dimensions are too large.');
+    const scale = Math.min(1, 620 / bitmap.width, 620 / bitmap.height);
+    const canvas = new OffscreenCanvas(Math.max(1, Math.round(bitmap.width * scale)),
+      Math.max(1, Math.round(bitmap.height * scale)));
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return canvas.convertToBlob({ type: 'image/webp', quality: 0.83 });
+  } finally {
+    bitmap.close();
+  }
+}
