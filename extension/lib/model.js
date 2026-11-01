@@ -63,3 +63,17 @@ export function normalizeMarks(value) {
       const text = clean(item.text, 160);
       if (text && point(item.at)) marks.push({ kind: 'text', color, text, at: item.at });
     } else {
+      const points = Array.isArray(item.points) ? item.points.slice(0, 1500).filter(point) : [];
+      if (points.length) marks.push({ kind: item.kind, color, points });
+    }
+  }
+  return marks;
+}
+
+export function normalizeNote(input) {
+  if (!input || typeof input.id !== 'string' || !/^[\w-]{1,80}$/.test(input.id)
+    || typeof input.videoId !== 'string' || !/^[\w-]{11}$/.test(input.videoId)
+    || !Number.isFinite(input.time) || input.time < 0
+    || !Number.isFinite(input.createdAt) || input.createdAt < 0
+    || input.createdAt > 8.64e15) {
+    throw new Error('The note has invalid source information.');
