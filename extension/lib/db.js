@@ -263,3 +263,20 @@ export function readRevisions(id) {
 
 export function restoreRevision(id, versionId) {
   return transaction(['notes', 'images', 'previews', 'revisions'], 'readwrite', async tx => {
+    const notes = tx.objectStore('notes');
+    const images = tx.objectStore('images');
+    const previews = tx.objectStore('previews');
+    const revisions = tx.objectStore('revisions');
+    const [note, image, preview, version] = await Promise.all([result(notes.get(id)), result(images.get(id)),
+      result(previews.get(id)), result(revisions.get(versionId))]);
+    if (!note || !image || !preview || version?.captureId !== id) throw new Error('That frame version is unavailable.');
+    await archiveFrame(tx, note, image.blob, preview.blob);
+    await Promise.all([result(notes.put({ ...note, time: version.time, kind: version.kind, marks: version.marks,
+      updatedAt: Date.now() })), result(images.put({ id, blob: version.image })),
+    result(previews.put({ id, blob: version.preview })), result(revisions.delete(versionId))]);
+  });
+}
+
+export function deleteTopic(id) {
+  return transaction(['notes', 'topics', 'preferences'], 'readwrite', async tx => {
+    const notes = tx.objectStore('notes');
