@@ -151,3 +151,21 @@ async function assignName(tx, store, value) {
 }
 
 async function allocateSerial(tx, note, requested) {
+  const preferences = tx.objectStore('preferences');
+  const id = 'serial:' + note.videoId;
+  const last = (await result(preferences.get(id)))?.value || 0;
+  const available = requested && !await result(tx.objectStore('notes').index('serial').getKey([note.videoId, requested]));
+  const serial = available ? requested : last + 1;
+  if (serial > last) await result(preferences.put({ id, value: serial }));
+  return serial;
+}
+
+function archiveFrame(tx, note, image, preview) {
+  return result(tx.objectStore('revisions').add({ id: crypto.randomUUID(), captureId: note.id,
+    time: note.time, kind: note.kind, marks: note.marks || [], updatedAt: note.updatedAt || note.createdAt, image, preview }));
+}
+
+export function addNotes(entries, { ignoreExisting = false, topic, topics = [], lastTopicId = '',
+  folder, folders = [], mode = 'new', targetId } = {}) {
+  return transaction(['notes', 'images', 'previews', 'topics', 'preferences', 'folders', 'revisions'], 'readwrite', async tx => {
+    const notes = tx.objectStore('notes');
