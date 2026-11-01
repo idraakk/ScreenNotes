@@ -225,3 +225,25 @@ export function updateNote(id, changes) {
     const store = tx.objectStore('notes');
     const note = await result(store.get(id));
     if (!note) throw new Error('This capture has been deleted.');
+    const updated = { ...note, ...noteFields({ ...note, ...changes }) };
+    if (changes.topic !== undefined) updated.topicId = await assignName(tx, 'topics', changes.topic);
+    if (changes.folder !== undefined) updated.folderId = await assignName(tx, 'folders', changes.folder);
+    if (changes.marks !== undefined) updated.marks = normalizeMarks(changes.marks);
+    if (changes.unlinkBoard) updated.boardId = '';
+    if (changes.boardTarget) {
+      const earlier = await result(store.get(changes.boardTarget));
+      if (!earlier || earlier.id === id || earlier.videoId !== note.videoId) throw new Error('That screenshot is no longer in this lecture.');
+      updated.boardId = earlier.boardId || earlier.id;
+      if (!earlier.boardId) await result(store.put({ ...earlier, boardId: updated.boardId }));
+    }
+    await result(store.put(updated));
+    return updated;
+  });
+}
+
+export function createFolder(name) {
+  return transaction(['folders'], 'readwrite', tx => assignName(tx, 'folders', name));
+}
+
+export function deleteFolder(id) {
+  return transaction(['notes', 'folders'], 'readwrite', async tx => {
