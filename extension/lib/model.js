@@ -116,3 +116,19 @@ export function filterNotes(notes, { playlist = '', video = '', favorite = false
     if (favorite && !note.favorite) return false;
     if (review && !note.review) return false;
     if (folder && note.folderId !== folder) return false;
+    if (topic === 'labeled' && !note.topicId) return false;
+    if (topic === 'unlabeled' && note.topicId) return false;
+    if (topic.startsWith('topic:') && note.topicId !== topic.slice(6)) return false;
+    if (tag && !note.tags.some(item => item.toLowerCase() === tag.toLowerCase())) return false;
+    const searchable = [note.label, note.body, note.prompt, note.folderName, note.topicName, note.videoTitle, note.playlistTitle, note.channel,
+      note.serial ? `#${note.serial}` : '',
+      ...note.tags, formatTime(note.time)].join(' ').toLowerCase();
+    return terms.every(term => searchable.includes(term));
+  });
+}
+
+const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+
+export function sortNotes(notes, order) {
+  const byDate = (a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id);
+  const byTime = (a, b) => a.time - b.time || byDate(a, b);
