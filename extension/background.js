@@ -54,3 +54,23 @@ async function visibleFrame(sender, rect) {
     const x = Math.max(0, Math.round(rect.left * xScale));
     const y = Math.max(0, Math.round(rect.top * yScale));
     const w = Math.min(bitmap.width, Math.round(rect.right * xScale)) - x;
+    const h = Math.min(bitmap.height, Math.round(rect.bottom * yScale)) - y;
+    if (w < 2 || h < 2) throw new Error('Scroll the video into view and capture again.');
+    const scale = Math.min(1, 1920 / w, 1920 / h);
+    const canvas = new OffscreenCanvas(Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale)));
+    canvas.getContext('2d').drawImage(bitmap, x, y, w, h, 0, 0, canvas.width, canvas.height);
+    return asDataUrl(await canvas.convertToBlob({ type: 'image/webp', quality: 0.94 }));
+  } finally {
+    bitmap.close();
+  }
+}
+
+chrome.commands.onCommand.addListener((command, tab) => {
+  if (!['capture-frame', 'capture-snip'].includes(command)) return;
+  const getTab = tab ? Promise.resolve(tab) : chrome.tabs.query({ active: true, lastFocusedWindow: true }).then(([active]) => active);
+  getTab.then(active => startCapture(active, command === 'capture-snip' ? 'snip' : 'frame'))
+    .catch(() => { /* The toolbar gives guidance on unsupported tabs. */ });
+});
+
+chrome.runtime.onMessage.addListener((message, sender, respond) => {
+  const youtube = sender.frameId === 0 && sender.tab && isYouTube(sender.url);
