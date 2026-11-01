@@ -21,3 +21,13 @@ function color(x, y) {
   const dark = [28, 68, 55, 255];
   const ink = [250, 225, 155, 255];
   if (!rounded(x, y, 4, 4, 124, 124, 26)) return [60, 96, 75, 255];
+  const corners = [
+    [28, 30, 53, 36], [28, 30, 34, 54], [75, 30, 100, 36], [94, 30, 100, 54],
+    [28, 92, 53, 98], [28, 74, 34, 98], [75, 92, 100, 98], [94, 74, 100, 98]
+  ];
+  if (corners.some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1)) return ink;
+  if (rounded(x, y, 43, 52, 85, 59, 3.5) || rounded(x, y, 43, 70, 73, 77, 3.5)) return ink;
+  return dark;
+}
+
+for (const size of [16, 32, 48, 128]) {
