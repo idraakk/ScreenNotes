@@ -129,3 +129,16 @@ export function listTopics() {
 }
 
 export function readImage(id, preview = false) {
+  const store = preview ? 'previews' : 'images';
+  return transaction([store], 'readonly', async tx => (await result(tx.objectStore(store).get(id)))?.blob);
+}
+
+export function readVideoPreview(id, videoId) {
+  return transaction(['notes', 'previews'], 'readonly', async tx => {
+    const note = await result(tx.objectStore('notes').get(id));
+    if (note?.videoId !== videoId) return undefined;
+    return (await result(tx.objectStore('previews').get(id)))?.blob;
+  });
+}
+
+async function assignName(tx, store, value) {
