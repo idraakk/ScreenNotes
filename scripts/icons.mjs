@@ -43,3 +43,17 @@ for (const size of [16, 32, 48, 128]) {
           for (let c = 0; c < 4; c++) total[c] += rgba[c];
         }
       }
+      const offset = y * stride + x * 4 + 1;
+      for (let c = 0; c < 3; c++) pixels[offset + c] = total[3] ? Math.round(total[c] * 255 / total[3]) : 0;
+      pixels[offset + 3] = Math.round(total[3] / (samples * samples));
+    }
+  }
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(size, 0);
+  header.writeUInt32BE(size, 4);
+  header[8] = 8;
+  header[9] = 6;
+  const png = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    chunk('IHDR', header), chunk('IDAT', deflateSync(pixels)), chunk('IEND', Buffer.alloc(0))]);
+  writeFileSync(new URL(`../extension/assets/icon${size}.png`, import.meta.url), png);
+}
