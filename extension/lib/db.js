@@ -169,3 +169,12 @@ export function addNotes(entries, { ignoreExisting = false, topic, topics = [], 
   folder, folders = [], mode = 'new', targetId } = {}) {
   return transaction(['notes', 'images', 'previews', 'topics', 'preferences', 'folders', 'revisions'], 'readwrite', async tx => {
     const notes = tx.objectStore('notes');
+    const preferences = tx.objectStore('preferences');
+    for (const name of topics) await assignName(tx, 'topics', name);
+    for (const name of folders) await assignName(tx, 'folders', name);
+    if (lastTopicId && !await result(preferences.getKey('last-topic'))) {
+      await result(preferences.add({ id: 'last-topic', value: lastTopicId }));
+    }
+    const chosen = await assignName(tx, 'topics', topic);
+    const chosenFolder = folder === undefined ? undefined : await assignName(tx, 'folders', folder);
+    if (chosen) await result(preferences.put({ id: 'last-topic', value: chosen }));
