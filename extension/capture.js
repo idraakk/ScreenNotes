@@ -31,3 +31,12 @@
     .stage { position: relative; width: fit-content; margin: 0 auto 8px; overflow: hidden; background: #14221d; border-radius: 7px; }
     .stage img { display: block; width: auto; height: auto; max-height: 50vh; max-width: 100%; }
     .crop { touch-action: none; cursor: crosshair; user-select: none; }
+    .selection { position: absolute; pointer-events: none; border: 2px solid #215740; box-shadow: 0 0 0 120vmax #17131e9e; }
+    [hidden] { display: none !important; }
+    label { display: block; margin-top: 10px; color: #24382a; font-weight: 600; }
+    label span { color: #536457; font-weight: 400; }
+    input, textarea, select { width: 100%; background: #fffef8; color: #233a2d; border: 1px solid #b6c2b4;
+      border-radius: 8px; padding: 8px 10px; margin-top: 4px; }
+    input::placeholder, textarea::placeholder { color: #68746a; }
+    textarea { resize: vertical; min-height: 104px; }
+    .topic-panel { background: #e5ebdb; border: 1px solid #c0cbb8; border-radius: 11px; padding: 11px; }
