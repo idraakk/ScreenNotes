@@ -45,3 +45,12 @@ async function visibleFrame(sender, rect) {
     throw error;
   }
   finally { chrome.tabs.onActivated.removeListener(onActivation); }
+  const after = await chrome.tabs.get(tab.id);
+  if (switched || !after.active || (after.url && after.url !== sender.url)) throw new Error('The active video changed during capture.');
+  const bitmap = await createImageBitmap(imageBlob(data));
+  try {
+    const xScale = bitmap.width / rect.width;
+    const yScale = bitmap.height / rect.height;
+    const x = Math.max(0, Math.round(rect.left * xScale));
+    const y = Math.max(0, Math.round(rect.top * yScale));
+    const w = Math.min(bitmap.width, Math.round(rect.right * xScale)) - x;
