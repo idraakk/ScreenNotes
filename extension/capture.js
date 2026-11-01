@@ -22,3 +22,12 @@
       border-radius: 8px; padding: 7px 11px; }
     button:disabled { opacity: .6; cursor: wait; }
     :focus-visible { outline: 2px solid #397e68; outline-offset: 2px; }
+    .primary { background: #215740; color: #ffffff; border-color: #215740; font-weight: 700; }
+    .editor-scroll { overflow: auto; overscroll-behavior: contain; margin-inline: -5px; padding: 5px; }
+    .composer { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      grid-template-areas: "preview fields" "options fields"; grid-template-rows: auto 1fr; align-items: start; gap: 12px 20px; }
+    .preview { grid-area: preview; min-width: 0; background: #233a2e; border: 1px solid #bdc6b9; border-radius: 12px; padding: 10px; }
+    .capture-fields { grid-area: fields; min-width: 0; }
+    .stage { position: relative; width: fit-content; margin: 0 auto 8px; overflow: hidden; background: #14221d; border-radius: 7px; }
+    .stage img { display: block; width: auto; height: auto; max-height: 50vh; max-width: 100%; }
+    .crop { touch-action: none; cursor: crosshair; user-select: none; }
