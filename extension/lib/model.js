@@ -148,3 +148,21 @@ export function sortNotes(notes, order) {
     }
     return [...notes].sort((a, b) => {
       const left = playlists.get(a.playlistId);
+      const right = playlists.get(b.playlistId);
+      if (!a.playlistId !== !b.playlistId) return a.playlistId ? -1 : 1;
+      return collator.compare(left.title, right.title) || a.playlistId.localeCompare(b.playlistId)
+        || (left.positions.get(a.videoId) ?? Infinity) - (right.positions.get(b.videoId) ?? Infinity)
+        || byVideo(a, b);
+    });
+  }
+  return [...notes].sort({
+    oldest: byDate,
+    newest: (a, b) => byDate(b, a),
+    timestamp: byTime,
+    serial: (a, b) => collator.compare(a.videoTitle, b.videoTitle)
+      || a.videoId.localeCompare(b.videoId) || (a.serial || 0) - (b.serial || 0) || byDate(a, b),
+    topic: (a, b) => Number(!a.topicId) - Number(!b.topicId)
+      || collator.compare(a.topicName, b.topicName) || byVideo(a, b),
+    video: byVideo
+  }[order] || ((a, b) => byDate(b, a)));
+}
