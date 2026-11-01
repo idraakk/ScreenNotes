@@ -280,3 +280,17 @@ export function restoreRevision(id, versionId) {
 export function deleteTopic(id) {
   return transaction(['notes', 'topics', 'preferences'], 'readwrite', async tx => {
     const notes = tx.objectStore('notes');
+    const preferences = tx.objectStore('preferences');
+    const [attached, last] = await Promise.all([
+      result(notes.index('topic').getAll(id)), result(preferences.get('last-topic'))
+    ]);
+    await Promise.all([
+      ...attached.map(note => result(notes.put({ ...note, topicId: '' }))),
+      result(tx.objectStore('topics').delete(id)),
+      last?.value === id ? result(preferences.delete('last-topic')) : undefined
+    ]);
+    return attached.length;
+  });
+}
+
+export function deleteNote(id) {
