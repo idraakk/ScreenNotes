@@ -77,3 +77,26 @@ export function normalizeNote(input) {
     || !Number.isFinite(input.createdAt) || input.createdAt < 0
     || input.createdAt > 8.64e15) {
     throw new Error('The note has invalid source information.');
+  }
+
+  const playlistId = typeof input.playlistId === 'string' && /^[\w-]{1,150}$/.test(input.playlistId)
+    ? input.playlistId : '';
+  return {
+    id: input.id,
+    ...noteFields(input),
+    topicId: typeof input.topicId === 'string' && input.topicId.length <= 160 ? input.topicId : '',
+    folderId: typeof input.folderId === 'string' && input.folderId.length <= 160 ? input.folderId : '',
+    boardId: typeof input.boardId === 'string' && /^[\w-]{1,80}$/.test(input.boardId) ? input.boardId : '',
+    serial: Number.isSafeInteger(input.serial) && input.serial > 0 && input.serial < 1_000_000_000 ? input.serial : null,
+    marks: normalizeMarks(input.marks),
+    updatedAt: Number.isFinite(input.updatedAt) ? input.updatedAt : input.createdAt,
+    videoId: input.videoId,
+    videoTitle: clean(input.videoTitle, 300) || 'YouTube video',
+    channel: clean(input.channel, 180),
+    playlistId,
+    playlistTitle: playlistId ? clean(input.playlistTitle, 300) : '',
+    playlistIndex: playlistId && Number.isSafeInteger(input.playlistIndex) && input.playlistIndex > 0
+      ? input.playlistIndex : null,
+    duration: Number.isFinite(input.duration) && input.duration > 0 ? input.duration : 0,
+    chapters: (Array.isArray(input.chapters) ? input.chapters.slice(0, 500) : [])
+      .filter(chapter => Number.isFinite(chapter?.time) && chapter.time >= 0 && chapter.time < input.duration && clean(chapter.title, 180))
