@@ -74,3 +74,22 @@ chrome.commands.onCommand.addListener((command, tab) => {
 
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   const youtube = sender.frameId === 0 && sender.tab && isYouTube(sender.url);
+  const popup = sender.url === chrome.runtime.getURL('popup/index.html');
+  let work;
+  if (message.type === 'open-library' && popup) {
+    work = openLibrary();
+  } else if (message.type === 'popup-capture' && popup) {
+    work = chrome.tabs.query({ active: true, currentWindow: true }).then(([tab]) => startCapture(tab, message.mode));
+  } else if (message.type === 'visible-frame' && youtube) {
+    work = visibleFrame(sender, message.rect);
+  } else if (message.type === 'list-topics' && youtube) {
+    work = listTopics();
+  } else if (message.type === 'capture-context' && youtube && /^[\w-]{11}$/.test(message.videoId)) {
+    work = videoCaptures(message.videoId);
+  } else if (message.type === 'capture-preview' && youtube && /^[\w-]{11}$/.test(message.videoId)) {
+    work = readVideoPreview(message.id, message.videoId).then(async image => {
+      return image ? asDataUrl(image) : '';
+    });
+  } else if (message.type === 'delete-topic' && youtube && typeof message.id === 'string'
+    && message.id.length > 0 && message.id.length <= 160) {
+    work = deleteTopic(message.id).then(async () => {
