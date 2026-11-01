@@ -13,3 +13,14 @@ export function imageBlob(data) {
 
 export function asDataUrl(blob) {
   return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
+export async function makePreview(blob) {
+  const bitmap = await createImageBitmap(blob);
+  try {
+    if (bitmap.width * bitmap.height > 32_000_000) throw new Error('The image dimensions are too large.');
