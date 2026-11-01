@@ -294,3 +294,11 @@ export function deleteTopic(id) {
 }
 
 export function deleteNote(id) {
+  const names = ['notes', 'images', 'previews', 'revisions'];
+  return transaction(names, 'readwrite', async tx => {
+    const revisions = tx.objectStore('revisions');
+    const keys = await result(revisions.index('capture').getAllKeys(id));
+    await Promise.all([...names.slice(0, 3).map(name => result(tx.objectStore(name).delete(id))),
+      ...keys.map(key => result(revisions.delete(key)))]);
+  });
+}
