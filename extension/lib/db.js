@@ -207,3 +207,21 @@ export function addNotes(entries, { ignoreExisting = false, topic, topics = [], 
         saved.boardId = boardId;
         saved.folderId ||= target.folderId || '';
       }
+      saved.serial = await allocateSerial(tx, note, ignoreExisting ? note.serial : null);
+      await Promise.all([
+        result(notes.add(saved)),
+        result(tx.objectStore('images').add({ id: note.id, blob: image })),
+        result(tx.objectStore('previews').add({ id: note.id, blob: preview }))
+      ]);
+      for (const version of versions) await archiveFrame(tx, { ...version, id: saved.id }, version.image, version.preview);
+      added++;
+    }
+    return added;
+  });
+}
+
+export function updateNote(id, changes) {
+  return transaction(['notes', 'topics', 'folders'], 'readwrite', async tx => {
+    const store = tx.objectStore('notes');
+    const note = await result(store.get(id));
+    if (!note) throw new Error('This capture has been deleted.');
