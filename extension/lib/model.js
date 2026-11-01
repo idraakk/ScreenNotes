@@ -100,3 +100,19 @@ export function normalizeNote(input) {
     duration: Number.isFinite(input.duration) && input.duration > 0 ? input.duration : 0,
     chapters: (Array.isArray(input.chapters) ? input.chapters.slice(0, 500) : [])
       .filter(chapter => Number.isFinite(chapter?.time) && chapter.time >= 0 && chapter.time < input.duration && clean(chapter.title, 180))
+      .map(chapter => ({ time: chapter.time, title: clean(chapter.title, 180) }))
+      .sort((a, b) => a.time - b.time),
+    time: input.time,
+    createdAt: input.createdAt,
+    kind: input.kind === 'snip' ? 'snip' : 'frame'
+  };
+}
+
+export function filterNotes(notes, { playlist = '', video = '', favorite = false, review = false, folder = '', tag = '', topic = '', query = '' }) {
+  const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  return notes.filter(note => {
+    if (playlist && (playlist === 'standalone' ? note.playlistId : note.playlistId !== playlist)) return false;
+    if (video && note.videoId !== video) return false;
+    if (favorite && !note.favorite) return false;
+    if (review && !note.review) return false;
+    if (folder && note.folderId !== folder) return false;
