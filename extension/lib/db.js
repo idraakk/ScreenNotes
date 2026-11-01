@@ -190,3 +190,20 @@ export function addNotes(entries, { ignoreExisting = false, topic, topics = [], 
           const [oldImage, oldPreview] = await Promise.all([result(tx.objectStore('images').get(target.id)),
             result(tx.objectStore('previews').get(target.id))]);
           if (!oldImage || !oldPreview) throw new Error('The earlier screenshot could not be loaded.');
+          const body = note.body && note.body !== target.body ? [target.body, note.body].filter(Boolean).join('\n\n') : target.body;
+          if (body?.length > 4000) throw new Error('The combined study note is over 4,000 characters. Shorten the addition and save again.');
+          await archiveFrame(tx, target, oldImage.blob, oldPreview.blob);
+          saved = { ...target, time: note.time, kind: note.kind, updatedAt: note.createdAt, marks: [],
+            duration: note.duration || target.duration, chapters: note.chapters?.length ? note.chapters : target.chapters,
+            label: note.label || target.label, body,
+            tags: note.tags.length ? note.tags : target.tags };
+          await Promise.all([result(notes.put(saved)), result(tx.objectStore('images').put({ id: saved.id, blob: image })),
+            result(tx.objectStore('previews').put({ id: saved.id, blob: preview }))]);
+          added++;
+          continue;
+        }
+        const boardId = target.boardId || target.id;
+        if (!target.boardId) await result(notes.put({ ...target, boardId }));
+        saved.boardId = boardId;
+        saved.folderId ||= target.folderId || '';
+      }
