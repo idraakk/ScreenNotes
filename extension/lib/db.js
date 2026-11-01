@@ -32,3 +32,20 @@ function database() {
           const counters = new Map();
           migrate.result.sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id));
           for (const note of migrate.result) {
+            const serial = (counters.get(note.videoId) || 0) + 1;
+            counters.set(note.videoId, serial);
+            notes.put({ ...note, serial });
+          }
+          for (const [video, value] of counters) preferences.put({ id: 'serial:' + video, value });
+        };
+      }
+      if (event.oldVersion < 4) request.transaction.objectStore('notes').createIndex('tags', 'tags', { multiEntry: true });
+    };
+    request.onsuccess = () => {
+      const db = request.result;
+      db.onversionchange = () => { db.close(); opening = undefined; };
+      resolve(db);
+    };
+    request.onerror = () => reject(request.error);
+  }).catch(error => { opening = undefined; throw error; });
+  return opening;
