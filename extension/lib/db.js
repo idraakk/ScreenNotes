@@ -106,3 +106,26 @@ export function videoCaptures(videoId) {
     const savedTags = new Promise((resolve, reject) => {
       cursor.onerror = () => reject(cursor.error);
       cursor.onsuccess = () => {
+        const entry = cursor.result;
+        if (!entry) { resolve([...tags.values()]); return; }
+        if (typeof entry.key === 'string') tags.set(entry.key.toLowerCase(), entry.key);
+        entry.continue();
+      };
+    });
+    const [notes, folders, customTags] = await Promise.all([result(notesStore.index('video').getAll(videoId)),
+      result(tx.objectStore('folders').getAll()), savedTags]);
+    return { folders, customTags, recent: notes.sort((a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt)
+      || b.serial - a.serial).map(({ id, serial, label, time, boardId, folderId }) => ({ id, serial, label, time, boardId, folderId })) };
+  });
+}
+
+export function listTopics() {
+  return transaction(['topics', 'preferences'], 'readonly', async tx => {
+    const [topics, preference] = await Promise.all([
+      result(tx.objectStore('topics').getAll()), result(tx.objectStore('preferences').get('last-topic'))
+    ]);
+    return { topics, lastTopicId: preference?.value || '' };
+  });
+}
+
+export function readImage(id, preview = false) {
