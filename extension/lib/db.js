@@ -49,3 +49,20 @@ function database() {
     request.onerror = () => reject(request.error);
   }).catch(error => { opening = undefined; throw error; });
   return opening;
+}
+
+function result(request) {
+  return new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function transaction(names, mode, run) {
+  const db = await database();
+  const tx = db.transaction(names, mode);
+  const done = new Promise((resolve, reject) => {
+    tx.oncomplete = resolve;
+    tx.onabort = () => reject(tx.error || new Error('Storage operation was interrupted.'));
+  });
+  try {
