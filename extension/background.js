@@ -14,3 +14,20 @@ function isYouTube(value) {
 }
 
 async function openLibrary() {
+  const tabs = await chrome.tabs.query({ currentWindow: true });
+  const existing = tabs.find(tab => tab.url === libraryUrl || tab.url?.startsWith(libraryUrl + '?'));
+  await (existing ? chrome.tabs.update(existing.id, { active: true }) : chrome.tabs.create({ url: libraryUrl }));
+}
+
+async function startCapture(tab, mode) {
+  if (!tab?.id || (tab.url && !isYouTube(tab.url))) throw new Error('Open a YouTube video in this tab to capture a note.');
+  try {
+    await chrome.tabs.sendMessage(tab.id, { type: 'start-capture', mode }, { frameId: 0 });
+  } catch {
+    throw new Error('Reload the YouTube tab once to enable ScreenNotes.');
+  }
+}
+
+async function visibleFrame(sender, rect) {
+  if (!rect || !['left', 'top', 'right', 'bottom', 'width', 'height'].every(key => Number.isFinite(rect[key]))
+    || rect.width < 1 || rect.height < 1) throw new Error('The player is outside the visible page.');
