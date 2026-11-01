@@ -178,3 +178,15 @@ export function addNotes(entries, { ignoreExisting = false, topic, topics = [], 
     const chosen = await assignName(tx, 'topics', topic);
     const chosenFolder = folder === undefined ? undefined : await assignName(tx, 'folders', folder);
     if (chosen) await result(preferences.put({ id: 'last-topic', value: chosen }));
+    let added = 0;
+    for (const { note, image, preview, versions = [] } of entries) {
+      if (ignoreExisting && await result(notes.getKey(note.id))) continue;
+      let saved = { ...note, topicId: topic === undefined ? note.topicId || '' : chosen,
+        folderId: chosenFolder ?? note.folderId ?? '' };
+      if (mode === 'series' || mode === 'replace') {
+        const target = targetId && await result(notes.get(targetId));
+        if (!target || target.videoId !== note.videoId) throw new Error('That screenshot is no longer in this lecture.');
+        if (mode === 'replace') {
+          const [oldImage, oldPreview] = await Promise.all([result(tx.objectStore('images').get(target.id)),
+            result(tx.objectStore('previews').get(target.id))]);
+          if (!oldImage || !oldPreview) throw new Error('The earlier screenshot could not be loaded.');
