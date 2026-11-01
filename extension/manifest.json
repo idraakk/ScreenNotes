@@ -13,3 +13,18 @@
     "default_icon": { "16": "assets/icon16.png", "32": "assets/icon32.png" }
   },
   "icons": { "16": "assets/icon16.png", "32": "assets/icon32.png", "48": "assets/icon48.png", "128": "assets/icon128.png" },
+  "content_scripts": [{
+    "matches": ["https://www.youtube.com/*", "https://m.youtube.com/*"],
+    "js": ["capture.js"]
+  }],
+  "commands": {
+    "capture-frame": {
+      "suggested_key": { "default": "Alt+Shift+S", "mac": "Alt+Shift+S" },
+      "description": "Capture the current YouTube frame"
+    },
+    "capture-snip": {
+      "suggested_key": { "default": "Alt+Shift+U", "mac": "Alt+Shift+U" },
+      "description": "Select an area of the current YouTube frame"
+    }
+  }
+}
