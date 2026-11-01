@@ -6,3 +6,11 @@ const libraryUrl = chrome.runtime.getURL('library/index.html');
 
 function isYouTube(value) {
   try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && ['www.youtube.com', 'm.youtube.com'].includes(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
+async function openLibrary() {
