@@ -142,3 +142,12 @@ export function readVideoPreview(id, videoId) {
 }
 
 async function assignName(tx, store, value) {
+  const name = topicName(value);
+  const id = topicId(name);
+  if (!id) return '';
+  const records = tx.objectStore(store);
+  if (!await result(records.getKey(id))) await result(records.add({ id, name }));
+  return id;
+}
+
+async function allocateSerial(tx, note, requested) {
