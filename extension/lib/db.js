@@ -247,3 +247,19 @@ export function createFolder(name) {
 
 export function deleteFolder(id) {
   return transaction(['notes', 'folders'], 'readwrite', async tx => {
+    const notes = tx.objectStore('notes');
+    const attached = await result(notes.index('folder').getAll(id));
+    await Promise.all([...attached.map(note => result(notes.put({ ...note, folderId: '' }))),
+      result(tx.objectStore('folders').delete(id))]);
+  });
+}
+
+export function readRevisions(id) {
+  return transaction(['revisions'], 'readonly', async tx => {
+    const versions = await result(tx.objectStore('revisions').index('capture').getAll(id));
+    return versions.sort((a, b) => b.updatedAt - a.updatedAt);
+  });
+}
+
+export function restoreRevision(id, versionId) {
+  return transaction(['notes', 'images', 'previews', 'revisions'], 'readwrite', async tx => {
