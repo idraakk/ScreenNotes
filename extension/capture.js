@@ -40,3 +40,12 @@
     input::placeholder, textarea::placeholder { color: #68746a; }
     textarea { resize: vertical; min-height: 104px; }
     .topic-panel { background: #e5ebdb; border: 1px solid #c0cbb8; border-radius: 11px; padding: 11px; }
+    .topic-row > label { margin-top: 0; }
+    .topic-entry { display: flex; align-items: end; gap: 7px; }
+    .topic-entry label { flex: 1; min-width: 0; margin: 0; }
+    .topic-entry button { font-size: 14px; }
+    .topic-help, .crop-tip { color: #546454; margin: 6px 0 0; font-size: 14px; }
+    .topic-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 7px; margin-top: 8px; }
+    .topic-row label, .topic-row button { font-size: 14px; }
+    .topic-row button { padding: 8px; }
+    .remove { border-top: 1px solid #bec9bb; margin-top: 8px; padding-top: 8px; }
