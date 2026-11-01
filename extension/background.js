@@ -93,3 +93,22 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   } else if (message.type === 'delete-topic' && youtube && typeof message.id === 'string'
     && message.id.length > 0 && message.id.length <= 160) {
     work = deleteTopic(message.id).then(async () => {
+      chrome.runtime.sendMessage({ type: 'notes-changed' }).catch(() => {});
+      return listTopics();
+    });
+  } else if (message.type === 'save-capture' && youtube) {
+    work = (async () => {
+      const note = normalizeNote({ ...message.note, id: crypto.randomUUID() });
+      const image = imageBlob(message.image);
+      const mode = ['replace', 'series'].includes(message.mode) ? message.mode : 'new';
+      await addNotes([{ note, image, preview: await makePreview(image) }],
+        { topic: mode === 'replace' ? undefined : message.topic || '', folder: mode === 'replace' ? undefined : message.folder,
+          mode, targetId: message.targetId });
+      chrome.runtime.sendMessage({ type: 'notes-changed' }).catch(() => {});
+    })();
+  } else {
+    return false;
+  }
+  work.then(value => respond({ ok: true, value }), error => respond({ ok: false, error: error.message }));
+  return true;
+});
