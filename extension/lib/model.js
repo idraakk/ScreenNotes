@@ -10,3 +10,16 @@ export function formatTime(value) {
 }
 
 export function watchUrl(note) {
+  const url = new URL('https://www.youtube.com/watch');
+  url.searchParams.set('v', note.videoId);
+  if (note.playlistId) {
+    url.searchParams.set('list', note.playlistId);
+    if (note.playlistIndex) url.searchParams.set('index', note.playlistIndex);
+  }
+  url.searchParams.set('t', Math.floor(note.time));
+  return url.href;
+}
+
+export function parseTags(value) {
+  const unique = new Map();
+  for (const item of value) {
