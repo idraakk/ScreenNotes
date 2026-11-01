@@ -31,3 +31,15 @@ function color(x, y) {
 }
 
 for (const size of [16, 32, 48, 128]) {
+  const stride = size * 4 + 1;
+  const pixels = Buffer.alloc(stride * size);
+  const samples = 4;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const total = [0, 0, 0, 0];
+      for (let sy = 0; sy < samples; sy++) {
+        for (let sx = 0; sx < samples; sx++) {
+          const rgba = color((x + (sx + 0.5) / samples) * 128 / size, (y + (sy + 0.5) / samples) * 128 / size);
+          for (let c = 0; c < 4; c++) total[c] += rgba[c];
+        }
+      }
