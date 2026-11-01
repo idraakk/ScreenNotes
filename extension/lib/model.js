@@ -54,3 +54,12 @@ export function noteFields(input) {
 }
 
 export function normalizeMarks(value) {
+  const point = p => Array.isArray(p) && p.length === 2 && p.every(n => Number.isFinite(n) && n >= 0 && n <= 1);
+  const marks = [];
+  for (const item of Array.isArray(value) ? value.slice(0, 120) : []) {
+    if (!item || !['text', 'pen', 'highlight'].includes(item.kind)) continue;
+    const color = typeof item.color === 'string' && /^#[a-f0-9]{6}$/i.test(item.color) ? item.color : '#ffdb72';
+    if (item.kind === 'text') {
+      const text = clean(item.text, 160);
+      if (text && point(item.at)) marks.push({ kind: 'text', color, text, at: item.at });
+    } else {
