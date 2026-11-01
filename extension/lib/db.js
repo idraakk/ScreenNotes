@@ -84,3 +84,25 @@ async function libraryData(tx) {
     result(tx.objectStore('preferences').get('last-topic')), result(tx.objectStore('folders').getAll())
   ]);
   return { notes, topics, folders, lastTopicId: preference?.value || '' };
+}
+
+export function listLibrary() {
+  return transaction(libraryStores, 'readonly', libraryData);
+}
+
+export function backupSnapshot() {
+  return transaction([...libraryStores, 'images', 'revisions'], 'readonly', async tx => {
+    const [library, images, versions] = await Promise.all([libraryData(tx), result(tx.objectStore('images').getAll()),
+      result(tx.objectStore('revisions').getAll())]);
+    return { ...library, images, versions };
+  });
+}
+
+export function videoCaptures(videoId) {
+  return transaction(['notes', 'folders'], 'readonly', async tx => {
+    const notesStore = tx.objectStore('notes');
+    const tags = new Map();
+    const cursor = notesStore.index('tags').openKeyCursor(null, 'nextunique');
+    const savedTags = new Promise((resolve, reject) => {
+      cursor.onerror = () => reject(cursor.error);
+      cursor.onsuccess = () => {
