@@ -31,3 +31,17 @@ async function startCapture(tab, mode) {
 async function visibleFrame(sender, rect) {
   if (!rect || !['left', 'top', 'right', 'bottom', 'width', 'height'].every(key => Number.isFinite(rect[key]))
     || rect.width < 1 || rect.height < 1) throw new Error('The player is outside the visible page.');
+  const tab = await chrome.tabs.get(sender.tab.id);
+  if (!tab.active || (tab.url && tab.url !== sender.url)) throw new Error('Keep the YouTube tab active while capturing.');
+  let switched = false;
+  const onActivation = info => { if (info.windowId === tab.windowId && info.tabId !== tab.id) switched = true; };
+  chrome.tabs.onActivated.addListener(onActivation);
+  let data;
+  try { data = await chrome.tabs.captureVisibleTab(tab.windowId, { format: 'png' }); }
+  catch (error) {
+    if (/permission|activeTab|<all_urls>/i.test(error.message)) {
+      throw new Error('Chrome needs permission to capture this frame. Use Capture video frame or Snip an area in the ScreenNotes toolbar.');
+    }
+    throw error;
+  }
+  finally { chrome.tabs.onActivated.removeListener(onActivation); }
