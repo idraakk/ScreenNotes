@@ -85,3 +85,21 @@
     .preview .crop-tip,.preview label { color:#f1f3e4; }
     .capture-options { border-width:1px 0 0; border-radius:0; padding:12px 0; }
     .topic-panel { padding:14px; border-radius:6px; }
+    .board-options { margin:14px 0 0; }
+    .capture-fields textarea { min-height:150px; padding:10px 12px; line-height:26px;
+      background:repeating-linear-gradient(to bottom,#fffdf4 0 25px,#e4e7db 25px 26px) 0 11px; }
+    footer { margin:0; padding:10px 24px; background:#efefe3; }
+    .error { margin-inline:24px; }
+    .primary { padding:9px 22px; }
+    .selection { border-color:#ffe195; }
+    @media (prefers-reduced-motion:no-preference) {
+      form { animation:appear .18s ease-out; }
+      @keyframes appear { from { transform:translateY(6px); } }
+    }
+    @media (max-width: 650px) {
+      .composer { grid-template-columns: minmax(0, 1fr); grid-template-areas: "preview" "options" "fields"; grid-template-rows: auto; gap: 12px; }
+      .stage img { max-height: 30vh; }
+    }
+  `);
+
+  function element(tag, attrs = {}, ...children) {
