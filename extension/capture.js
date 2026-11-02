@@ -58,3 +58,13 @@
       border-radius: 11px; padding: 10px 12px; background: #f6f3e8; }
     .capture-options > summary { font-weight: 650; color: #24382a; }
     .tag-field { border: 0; padding: 0; margin: 12px 0 0; min-width: 0; }
+    .tag-field legend { padding: 0; font-weight: 650; color: #24382a; }
+    .tag-choices { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .tag-choices button { padding: 5px 9px; font-size: 14px; border-radius: 7px; }
+    .tag-choices button[aria-pressed="true"] { color: #fffef9; background: #345d48; border-color: #345d48; }
+    .tag-choices .checkmark { display: inline-block; width: 1em; }
+    .tag-field details { font-size: 14px; }
+    .board-options { margin: 0 0 11px; border: 1px solid #c4caba; border-radius: 10px; padding: 9px 10px; background: #f6f3e8; }
+    .earlier img { display: block; width: auto; max-width: 100%; max-height: 23vh; margin: 8px auto 0; border: 1px solid #b6c2b4; border-radius: 6px; }
+    .check { display: flex; gap: 7px; align-items: center; }
+    .check input { width: auto; margin: 0; accent-color: #215740; }
