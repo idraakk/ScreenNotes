@@ -68,3 +68,11 @@
     .earlier img { display: block; width: auto; max-width: 100%; max-height: 23vh; margin: 8px auto 0; border: 1px solid #b6c2b4; border-radius: 6px; }
     .check { display: flex; gap: 7px; align-items: center; }
     .check input { width: auto; margin: 0; accent-color: #215740; }
+    .save-hint { font: 13px ui-monospace, monospace; color: #546454; }
+    .coords { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .coords label { min-width: 0; font-size: 12px; }
+    footer { margin-top: 16px; padding-top: 13px; border-top: 1px solid #ccd1c4; }
+    .error { color: #a12e24; margin: 5px 0; }
+    .toast { right: 18px; bottom: 22px; background: #f4f2e5; border: 1px solid #708877;
+      border-radius: 10px; padding: 12px 16px; max-width: min(420px, 90vw); }
+    form { padding:0; width:min(100%,1120px); border-radius:10px; }
