@@ -76,3 +76,12 @@
     .toast { right: 18px; bottom: 22px; background: #f4f2e5; border: 1px solid #708877;
       border-radius: 10px; padding: 12px 16px; max-width: min(420px, 90vw); }
     form { padding:0; width:min(100%,1120px); border-radius:10px; }
+    .capture-heading { padding:16px 24px 13px; background:#203e32; border-bottom:3px solid #cfa45b; }
+    h2 { color:#fff9e8; font:normal 32px/1.1 Cambria,Georgia,serif; }
+    .capture-heading p { margin:6px 0 0; color:#dbe6d9; }
+    .capture-heading button { color:#fff9e8; border-color:#788f7e; background:transparent; }
+    .editor-scroll { margin:0; padding:18px 24px; }
+    .preview { border-radius:6px; padding:10px; }
+    .preview .crop-tip,.preview label { color:#f1f3e4; }
+    .capture-options { border-width:1px 0 0; border-radius:0; padding:12px 0; }
+    .topic-panel { padding:14px; border-radius:6px; }
