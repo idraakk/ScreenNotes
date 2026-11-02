@@ -49,3 +49,12 @@
     .topic-row label, .topic-row button { font-size: 14px; }
     .topic-row button { padding: 8px; }
     .remove { border-top: 1px solid #bec9bb; margin-top: 8px; padding-top: 8px; }
+    .remove p { font-size: 14px; margin-bottom: 8px; }
+    .remove button + button { margin-left: 7px; }
+    .remove .danger { color: #943224; }
+    details { margin-top: 10px; color: #485b4a; }
+    summary { cursor: pointer; }
+    .capture-options { grid-area: options; margin: 0; min-width: 0; border: 1px solid #bdc6b9;
+      border-radius: 11px; padding: 10px 12px; background: #f6f3e8; }
+    .capture-options > summary { font-weight: 650; color: #24382a; }
+    .tag-field { border: 0; padding: 0; margin: 12px 0 0; min-width: 0; }
