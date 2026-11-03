@@ -111,3 +111,13 @@
 
   function mount(node) {
     const host = document.createElement('div');
+    const root = host.attachShadow({ mode: 'closed' });
+    root.adoptedStyleSheets = [sheet];
+    root.append(node);
+    (document.fullscreenElement || document.documentElement).append(host);
+    return { host, root };
+  }
+
+  function notify(message) {
+    clearTimeout(toastTimer);
+    toast?.remove();
