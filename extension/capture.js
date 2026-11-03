@@ -162,3 +162,11 @@
     if (player?.matches('.ad-showing, .ad-interrupting')) throw new Error('Wait for the ad to finish before capturing.');
     const text = selectors => document.querySelector(selectors)?.textContent.trim() || '';
     const meta = name => document.querySelector(`meta[itemprop="${name}"]`)?.content || '';
+    const watch = document.querySelector('ytd-watch-flexy');
+    const watchId = watch?.getAttribute('video-id');
+    if (url.pathname === '/watch' && watchId && watchId !== videoId) {
+      throw new Error('Wait for the new video to load before capturing.');
+    }
+    const playlistId = url.searchParams.get('list') || '';
+    const panel = [...document.querySelectorAll('ytd-playlist-panel-renderer, ytm-playlist-panel-renderer')]
+      .find(node => !node.hidden && node.getClientRects().length > 0);
