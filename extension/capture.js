@@ -221,3 +221,15 @@
     try {
       const player = document.querySelector('ytd-reel-video-renderer[is-active] #movie_player, #movie_player');
       const video = player?.querySelector('video') || document.querySelector('video.html5-main-video, video');
+      const note = source(video, player);
+      let data;
+      try {
+        data = renderFrame(video, fullFrame);
+      } catch {
+        const { left, top, right, bottom } = video.getBoundingClientRect();
+        data = await send({ type: 'visible-frame', rect: { left, top, right, bottom, width: innerWidth, height: innerHeight } });
+      }
+      const [picker, context] = await Promise.all([
+        send({ type: 'list-topics' }).catch(() => ({ topics: [], lastTopicId: '', unavailable: true })),
+        send({ type: 'capture-context', videoId: note.videoId }).catch(() => ({ folders: [], recent: [] }))
+      ]);
