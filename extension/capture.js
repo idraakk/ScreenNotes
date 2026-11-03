@@ -121,3 +121,20 @@
   function notify(message) {
     clearTimeout(toastTimer);
     toast?.remove();
+    const item = mount(element('div', { class: 'toast', role: 'status' }, message)).host;
+    toast = item;
+    toastTimer = setTimeout(() => item.remove(), 4300);
+  }
+
+  async function send(message) {
+    const result = await chrome.runtime.sendMessage(message);
+    if (!result?.ok) throw new Error(result?.error || 'ScreenNotes is unavailable. Reload this tab and try again.');
+    return result.value;
+  }
+
+  function readChapters(watch, duration) {
+    if (!Number.isFinite(duration)) return [];
+    const seconds = stamp => stamp.split(':').reduce((total, part) => total * 60 + Number(part), 0);
+    const valid = entries => entries.length >= 3 && entries[0].time === 0
+      && entries.every(({ time, title }, index) => title && Number.isFinite(time)
+        && (entries[index + 1]?.time ?? duration) - time >= 10);
