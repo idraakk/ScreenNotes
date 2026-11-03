@@ -233,3 +233,13 @@
         send({ type: 'list-topics' }).catch(() => ({ topics: [], lastTopicId: '', unavailable: true })),
         send({ type: 'capture-context', videoId: note.videoId }).catch(() => ({ folders: [], recent: [] }))
       ]);
+      if (location.href !== origin) throw new Error('The video changed during capture. Try again.');
+      compose(note, data, mode === 'snip', picker, context);
+    } catch (error) {
+      notify(error.message);
+    } finally {
+      capturing = false;
+    }
+  }
+
+  function compose(note, data, snip, picker, context) {
