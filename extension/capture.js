@@ -154,3 +154,11 @@
 
   function source(video, player) {
     const url = new URL(location.href);
+    const short = /^\/shorts\/([\w-]{11})/.exec(url.pathname);
+    const videoId = (url.pathname === '/watch' && url.searchParams.get('v')) || short?.[1];
+    if (!/^[\w-]{11}$/.test(videoId || '') || !video || video.readyState < 2 || !video.videoWidth) {
+      throw new Error('Open a YouTube video and wait for it to load.');
+    }
+    if (player?.matches('.ad-showing, .ad-interrupting')) throw new Error('Wait for the ad to finish before capturing.');
+    const text = selectors => document.querySelector(selectors)?.textContent.trim() || '';
+    const meta = name => document.querySelector(`meta[itemprop="${name}"]`)?.content || '';
