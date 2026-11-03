@@ -202,3 +202,22 @@
     const w = Math.max(1, Math.round(width * (crop.left + crop.width) / 100) - x);
     const h = Math.max(1, Math.round(height * (crop.top + crop.height) / 100) - y);
     const scale = Math.min(1, 1920 / w, 1920 / h);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(w * scale));
+    canvas.height = Math.max(1, Math.round(h * scale));
+    canvas.getContext('2d').drawImage(image, x, y, w, h, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/webp', 0.94);
+  }
+
+  const fullFrame = { left: 0, top: 0, width: 100, height: 100 };
+
+  async function capture(mode) {
+    if (editor || capturing) return;
+    clearTimeout(toastTimer);
+    toast?.remove();
+    toast = undefined;
+    capturing = true;
+    const origin = location.href;
+    try {
+      const player = document.querySelector('ytd-reel-video-renderer[is-active] #movie_player, #movie_player');
+      const video = player?.querySelector('video') || document.querySelector('video.html5-main-video, video');
