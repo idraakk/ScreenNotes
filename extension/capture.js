@@ -170,3 +170,35 @@
     const playlistId = url.searchParams.get('list') || '';
     const panel = [...document.querySelectorAll('ytd-playlist-panel-renderer, ytm-playlist-panel-renderer')]
       .find(node => !node.hidden && node.getClientRects().length > 0);
+    const panelLink = playlistId && [...(panel?.querySelectorAll('a[href*="list="]') || [])]
+      .find(link => new URL(link.href, location.href).searchParams.get('list') === playlistId);
+    const playlistTitle = playlistId && panelLink
+      ? panel.querySelector('#title, .playlist-title, #header-description a')?.textContent.trim() || ''
+      : '';
+    const currentItem = panelLink && panel.querySelector('[selected] a[href*="index="], [aria-current="true"] a[href*="index="]');
+    const panelIndex = currentItem ? new URL(currentItem.href, location.href).searchParams.get('index') : null;
+    return {
+      videoId,
+      videoTitle: (short
+        ? text('ytd-reel-video-renderer[is-active] h2, ytd-reel-video-renderer[is-active] #video-title')
+        : text('ytd-watch-metadata h1 yt-formatted-string, ytd-video-primary-info-renderer h1, ytm-slim-video-metadata-renderer h2'))
+        || document.title.replace(/\s*-\s*YouTube\s*$/, '').trim() || meta('name'),
+      channel: short ? '' : text('ytd-watch-metadata #owner #channel-name a, ytd-video-owner-renderer #channel-name a, ytm-slim-owner-renderer .yt-core-attributed-string'),
+      playlistId,
+      playlistTitle,
+      playlistIndex: Number(url.searchParams.get('index') || panelIndex) || null,
+      duration: Number.isFinite(video.duration) ? video.duration : 0,
+      chapters: short ? [] : readChapters(watch || document, video.duration),
+      time: video.currentTime,
+      createdAt: Date.now()
+    };
+  }
+
+  function renderFrame(image, crop) {
+    const width = image.videoWidth || image.naturalWidth;
+    const height = image.videoHeight || image.naturalHeight;
+    const x = Math.min(width - 1, Math.round(width * crop.left / 100));
+    const y = Math.min(height - 1, Math.round(height * crop.top / 100));
+    const w = Math.max(1, Math.round(width * (crop.left + crop.width) / 100) - x);
+    const h = Math.max(1, Math.round(height * (crop.top + crop.height) / 100) - y);
+    const scale = Math.min(1, 1920 / w, 1920 / h);
