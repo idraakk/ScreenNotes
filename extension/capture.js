@@ -138,3 +138,11 @@
     const valid = entries => entries.length >= 3 && entries[0].time === 0
       && entries.every(({ time, title }, index) => title && Number.isFinite(time)
         && (entries[index + 1]?.time ?? duration) - time >= 10);
+    const panel = [...watch.querySelectorAll('ytd-macro-markers-list-item-renderer')].map(row => ({
+      time: seconds(row.querySelector('#time')?.textContent.trim() || 'invalid'),
+      title: row.querySelector('#title')?.textContent.trim().slice(0, 180)
+    }));
+    if (valid(panel)) return panel;
+    const description = watch.querySelector('ytd-watch-metadata #description-inline-expander, #description yt-attributed-string, ytm-expandable-video-description-body-renderer');
+    const entries = [];
+    for (const line of (description?.textContent || '').split(/\r?\n/)) {
