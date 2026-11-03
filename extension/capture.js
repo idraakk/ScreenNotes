@@ -146,3 +146,11 @@
     const description = watch.querySelector('ytd-watch-metadata #description-inline-expander, #description yt-attributed-string, ytm-expandable-video-description-body-renderer');
     const entries = [];
     for (const line of (description?.textContent || '').split(/\r?\n/)) {
+      const match = line.trim().match(/^(\d{1,3}(?::[0-5]\d){1,2})\s*[-–—|:)]?\s+(.+)$/);
+      if (match) entries.push({ time: seconds(match[1]), title: match[2].trim().slice(0, 180) });
+    }
+    return valid(entries) ? entries : [];
+  }
+
+  function source(video, player) {
+    const url = new URL(location.href);
