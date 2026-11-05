@@ -267,3 +267,12 @@
       help, pickerRow, removeBox);
     const body = element('textarea', { maxlength: '4000', rows: '4',
       placeholder: 'What should you remember about this frame?' });
+    const caption = element('input', { maxlength: '120', placeholder: 'A short title for this screenshot' });
+    const folder = element('input', { maxlength: '80', placeholder: 'Type a folder name' });
+    const folderPicker = element('select', { 'aria-label': 'Choose an existing folder' },
+      element('option', { value: '' }, 'Choose a folder'),
+      ...context.folders.map(item => element('option', { value: item.name }, item.name)));
+    folderPicker.addEventListener('change', () => { folder.value = folderPicker.value; });
+    const review = element('input', { type: 'checkbox' });
+    const prompt = element('input', { maxlength: '500', placeholder: 'e.g. Which force causes the acceleration?' });
+    const tags = element('input', { maxlength: '500', placeholder: 'e.g. Practice problem, Chapter 4' });
