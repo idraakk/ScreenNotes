@@ -293,3 +293,11 @@
         return button;
       }));
     }
+    const builtIn = new Set(defaultTags.map(tag => tag.toLowerCase()));
+    const additionalTags = (context.customTags || []).filter(tag => !builtIn.has(tag.toLowerCase()))
+      .sort((a, b) => a.localeCompare(b));
+    const tagField = element('fieldset', { class: 'tag-field' }, element('legend', {}, 'Tags'),
+      tagButtons(defaultTags),
+      ...(additionalTags.length ? [element('details', {}, element('summary', {}, 'Previously used tags'), tagButtons(additionalTags))] : []),
+      element('label', {}, 'Add your own tags ', element('span', {}, '(comma separated)'), tags));
+    const close = element('button', { type: 'button', 'aria-label': 'Close capture' }, 'Close');
