@@ -284,3 +284,12 @@
         const tick = element('span', { class: 'checkmark', 'aria-hidden': 'true' });
         const button = element('button', { type: 'button', 'aria-pressed': 'false' }, tick, name);
         button.addEventListener('click', () => {
+          const enabled = !tagPicks.delete(name);
+          if (enabled) tagPicks.add(name);
+          button.setAttribute('aria-pressed', String(enabled));
+          tick.textContent = enabled ? '✓' : '+';
+        });
+        tick.textContent = '+';
+        return button;
+      }));
+    }
