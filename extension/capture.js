@@ -276,3 +276,11 @@
     const review = element('input', { type: 'checkbox' });
     const prompt = element('input', { maxlength: '500', placeholder: 'e.g. Which force causes the acceleration?' });
     const tags = element('input', { maxlength: '500', placeholder: 'e.g. Practice problem, Chapter 4' });
+    const defaultTags = ['Formula', 'Topic introduction', 'Topic description', 'Topic doubt', 'Memorizing details',
+      'Worked example', 'Key definition', 'Diagram', 'Common mistake', 'Exam tip'];
+    const tagPicks = new Set();
+    function tagButtons(values) {
+      return element('div', { class: 'tag-choices' }, ...values.map(name => {
+        const tick = element('span', { class: 'checkmark', 'aria-hidden': 'true' });
+        const button = element('button', { type: 'button', 'aria-pressed': 'false' }, tick, name);
+        button.addEventListener('click', () => {
