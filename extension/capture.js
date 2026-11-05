@@ -259,3 +259,11 @@
     const removeMessage = element('p');
     const removeCancel = element('button', { type: 'button' }, 'Cancel');
     const removeConfirm = element('button', { type: 'button', class: 'danger' }, 'Delete label');
+    const removeBox = element('div', { class: 'remove', hidden: '' }, removeMessage, removeCancel, removeConfirm);
+    const pickerRow = element('div', { class: 'topic-row' }, element('label', {}, 'Saved labels', saved), remove);
+    const topicPanel = element('section', { class: 'topic-panel', 'aria-label': 'Topic label' },
+      element('div', { class: 'topic-entry' },
+        element('label', {}, 'Topic label ', element('span', {}, '(optional)'), label), clear),
+      help, pickerRow, removeBox);
+    const body = element('textarea', { maxlength: '4000', rows: '4',
+      placeholder: 'What should you remember about this frame?' });
