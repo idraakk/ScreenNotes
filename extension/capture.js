@@ -243,3 +243,19 @@
   }
 
   function compose(note, data, snip, picker, context) {
+    const previousFocus = document.activeElement;
+    const image = element('img', { src: data, alt: 'Captured video frame', draggable: 'false' });
+    const selection = element('div', { class: 'selection', 'aria-hidden': 'true' });
+    const stage = element('div', { class: 'stage' }, image, selection);
+    const title = element('h2', { id: 'sn-title' }, 'Save a screen note');
+    const label = element('input', { id: 'sn-topic', maxlength: '80', autocomplete: 'off',
+      'aria-describedby': 'sn-topic-help', placeholder: 'e.g. Newton’s second law' });
+    const last = picker.topics.find(topic => topic.id === picker.lastTopicId);
+    label.value = last?.name || '';
+    const saved = element('select', { 'aria-label': 'Saved topic labels' });
+    const help = element('p', { id: 'sn-topic-help', class: 'topic-help', 'aria-live': 'polite' });
+    const clear = element('button', { type: 'button', 'aria-label': 'Clear topic label', hidden: '' }, 'Clear');
+    const remove = element('button', { type: 'button', hidden: '' }, 'Delete label');
+    const removeMessage = element('p');
+    const removeCancel = element('button', { type: 'button' }, 'Cancel');
+    const removeConfirm = element('button', { type: 'button', class: 'danger' }, 'Delete label');
