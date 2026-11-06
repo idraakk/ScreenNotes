@@ -310,3 +310,17 @@
       element('option', { value: 'new' }, 'Save as a new screenshot'),
       element('option', { value: 'series' }, 'Add to a board series'),
       element('option', { value: 'replace' }, 'Update an existing screenshot'));
+    const earlier = element('select', { 'aria-label': 'Earlier screenshot' },
+      ...context.recent.map(item => element('option', { value: item.id },
+        `#${item.serial} · ${formatCaptureTime(item.time)}${item.label ? ' · ' + item.label : ''}`)));
+    const earlierImage = element('img', { alt: 'Earlier screenshot from this lecture', hidden: '' });
+    const destinationHelp = element('p', { class: 'topic-help', 'aria-live': 'polite' });
+    const earlierBox = element('div', { class: 'earlier' },
+      element('label', {}, 'Earlier screenshot', earlier), destinationHelp, earlierImage);
+    const boardPanel = element('details', { class: 'board-options', ...(context.recent.length ? {} : { hidden: '' }) },
+      element('summary', {}, 'Use an earlier screenshot'), element('label', {}, 'Save this frame', destination), earlierBox);
+    const coordinateFields = element('div', { class: 'coords' }, ...Object.keys(fullFrame).map(key => {
+      coords[key] = element('input', { type: 'number', min: '0', max: '100', step: 'any', value: fullFrame[key] });
+      return element('label', {}, `${key[0].toUpperCase()}${key.slice(1)} %`, coords[key]);
+    }));
+    const stamp = formatCaptureTime(note.time);
