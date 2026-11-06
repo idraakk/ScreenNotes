@@ -324,3 +324,15 @@
       return element('label', {}, `${key[0].toUpperCase()}${key.slice(1)} %`, coords[key]);
     }));
     const stamp = formatCaptureTime(note.time);
+    const composer = element('div', { class: 'composer' },
+      element('section', { class: 'preview', 'aria-label': 'Frame preview' },
+        stage, element('div', { class: 'tools' }, toggle), tip, coordinateFields),
+        element('details', { open: '', class: 'capture-options' }, element('summary', {}, 'Title, folder & study options'),
+          element('label', {}, 'Screenshot title', caption),
+          tagField,
+          element('label', {}, 'Folder', folder),
+          ...(context.folders.length ? [folderPicker] : []),
+          element('label', { class: 'check' }, review, 'Add to review queue'),
+          element('label', {}, 'Recall question', prompt)),
+      element('div', { class: 'capture-fields' }, topicPanel,
+        element('label', {}, 'Study note ', element('span', {}, '(optional)'), body), boardPanel));
