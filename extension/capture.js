@@ -336,3 +336,12 @@
           element('label', {}, 'Recall question', prompt)),
       element('div', { class: 'capture-fields' }, topicPanel,
         element('label', {}, 'Study note ', element('span', {}, '(optional)'), body), boardPanel));
+    const form = element('form', { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'sn-title' },
+      element('div', { class: 'capture-heading' }, element('header', {}, title, close), element('p', {}, `${note.videoTitle} · ${stamp}`)),
+      element('div', { class: 'editor-scroll' }, composer), element('div', {}, error,
+        element('footer', {}, element('span', { class: 'save-hint' }, 'Ctrl/⌘ + Enter to save'), save)));
+    const { host, root } = mount(element('div', { class: 'scrim' }, form));
+    let saving = false;
+    let removing = false;
+    let crop = { ...fullFrame };
+    let drag;
