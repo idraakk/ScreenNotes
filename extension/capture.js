@@ -301,3 +301,12 @@
       ...(additionalTags.length ? [element('details', {}, element('summary', {}, 'Previously used tags'), tagButtons(additionalTags))] : []),
       element('label', {}, 'Add your own tags ', element('span', {}, '(comma separated)'), tags));
     const close = element('button', { type: 'button', 'aria-label': 'Close capture' }, 'Close');
+    const toggle = element('button', { type: 'button' });
+    const save = element('button', { class: 'primary', type: 'submit' }, 'Save note');
+    const error = element('p', { class: 'error', role: 'alert', hidden: '' });
+    const tip = element('p', { class: 'crop-tip' }, 'Drag over the frame or set the crop using percentages.');
+    const coords = {};
+    const destination = element('select', { 'aria-label': 'How to save this frame' },
+      element('option', { value: 'new' }, 'Save as a new screenshot'),
+      element('option', { value: 'series' }, 'Add to a board series'),
+      element('option', { value: 'replace' }, 'Update an existing screenshot'));
