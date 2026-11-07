@@ -512,3 +512,21 @@
       saving = save.disabled = close.disabled = toggle.disabled = true;
       error.hidden = true;
       try {
+        if (snip) await image.decode();
+        await send({ type: 'save-capture', topic: label.value, folder: folder.value, mode: destination.value,
+          targetId: earlier.value, note: { ...note, label: caption.value, body: body.value, prompt: prompt.value, review: review.checked,
+          tags: [...tags.value.split(','), ...tagPicks], kind: snip ? 'snip' : 'frame' },
+          image: snip ? renderFrame(image, crop) : data });
+        dismiss();
+        notify('Saved to your ScreenNotes library.');
+      } catch (cause) {
+        error.textContent = cause.message;
+        error.hidden = false;
+        saving = save.disabled = close.disabled = toggle.disabled = false;
+      }
+    });
+    (snip ? toggle : last ? body : label).focus();
+  }
+
+  function formatCaptureTime(time) {
+    const seconds = String(Math.floor(time % 60)).padStart(2, '0');
