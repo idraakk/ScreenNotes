@@ -361,3 +361,22 @@
           : 'Saves the new frame on its own.';
       if (!boardPanel.open || !earlier.value) return;
       try {
+        const data = await send({ type: 'capture-preview', id: earlier.value, videoId: note.videoId });
+        if (request !== previewRequest || !data) return;
+        earlierImage.src = data;
+        earlierImage.hidden = false;
+      } catch {
+        if (request === previewRequest) destinationHelp.textContent += ' Preview unavailable.';
+      }
+    }
+    destination.addEventListener('change', showEarlier);
+    earlier.addEventListener('change', showEarlier);
+    boardPanel.addEventListener('toggle', () => { if (boardPanel.open) showEarlier(); });
+
+    function currentTopic() {
+      const name = label.value.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
+      return picker.topics.find(topic => topic.id === name);
+    }
+
+    function updatePicker() {
+      const active = currentTopic();
