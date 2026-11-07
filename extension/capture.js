@@ -530,3 +530,14 @@
 
   function formatCaptureTime(time) {
     const seconds = String(Math.floor(time % 60)).padStart(2, '0');
+    const minutes = Math.floor(time / 60);
+    return minutes < 60 ? `${minutes}:${seconds}`
+      : `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}:${seconds}`;
+  }
+
+  document.addEventListener('fullscreenchange', () => {
+    if (editor) (document.fullscreenElement || document.documentElement).append(editor.host);
+  });
+  document.addEventListener('yt-navigate-start', () => editor?.dismiss());
+  window.addEventListener('keydown', event => {
+    if (editor || capturing || event.repeat || event.isComposing || !event.shiftKey || event.ctrlKey || event.metaKey) return;
