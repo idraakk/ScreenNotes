@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ScreenNotes</title>
+  <link rel="stylesheet" href="../library/theme.css">
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="popup.js"></script>
+</head>
+<body>
+  <header><img src="../assets/icon48.png" alt="" width="35" height="35"><h1>ScreenNotes</h1></header>
+  <button id="frame" class="primary" type="button"><svg aria-hidden="true" width="19" height="19"><use href="../assets/symbols.svg#frame"/></svg><span>Capture video frame</span> <kbd id="frame-key"></kbd></button>
+  <button id="snip" type="button"><svg aria-hidden="true" width="19" height="19"><use href="../assets/symbols.svg#snip"/></svg><span>Snip an area</span> <kbd id="snip-key"></kbd></button>
+  <button id="library" type="button"><svg aria-hidden="true" width="19" height="19"><use href="../assets/symbols.svg#lectures"/></svg><span>Open note library</span> <span aria-hidden="true">↗</span></button>
+  <p id="status" role="status"></p>
+  <button id="shortcuts" class="quiet" type="button">Manage keyboard shortcuts</button>
+</body>
+</html>
