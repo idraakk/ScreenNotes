@@ -345,3 +345,19 @@
     let removing = false;
     let crop = { ...fullFrame };
     let drag;
+    let previewRequest = 0;
+
+    async function showEarlier() {
+      const request = ++previewRequest;
+      earlierImage.hidden = true;
+      earlierImage.removeAttribute('src');
+      const replacing = destination.value === 'replace';
+      topicPanel.hidden = replacing;
+      folder.disabled = folderPicker.disabled = replacing;
+      review.disabled = prompt.disabled = replacing;
+      save.textContent = replacing ? 'Update screenshot' : destination.value === 'series' ? 'Add to board series' : 'Save note';
+      destinationHelp.textContent = replacing ? 'Keeps its number, appends any study note, and archives the old frame.'
+        : destination.value === 'series' ? 'Keeps both screenshots in the same board series.'
+          : 'Saves the new frame on its own.';
+      if (!boardPanel.open || !earlier.value) return;
+      try {
