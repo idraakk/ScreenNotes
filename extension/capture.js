@@ -493,3 +493,11 @@
     form.addEventListener('keydown', event => {
       event.stopPropagation();
       if (event.key === 'Escape' && !saving) { event.preventDefault(); dismiss(); }
+      if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+        event.preventDefault();
+        if (!saving && !removing) form.requestSubmit();
+      }
+      if (event.key === 'Tab') {
+        const focusable = [...form.querySelectorAll('button, input, textarea, select, summary')].filter(
+          node => !node.disabled && node.getClientRects().length > 0);
+        const next = event.shiftKey ? focusable.at(-1) : focusable[0];
