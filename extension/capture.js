@@ -430,3 +430,19 @@
         error.hidden = false;
       } finally {
         removing = save.disabled = removeConfirm.disabled = false;
+      }
+    });
+    updatePicker();
+
+    function draw() {
+      stage.classList.toggle('crop', snip);
+      selection.hidden = tip.hidden = coordinateFields.hidden = !snip;
+      toggle.textContent = snip ? 'Use full frame' : 'Crop an area';
+      toggle.setAttribute('aria-pressed', String(snip));
+      for (const key of Object.keys(crop)) {
+        selection.style[key] = `${crop[key]}%`;
+        if (root.activeElement !== coords[key]) coords[key].value = crop[key];
+      }
+    }
+
+    const clamp = (value, max = 100) => Math.min(max, Math.max(0, value));
