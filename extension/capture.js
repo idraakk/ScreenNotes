@@ -501,3 +501,14 @@
         const focusable = [...form.querySelectorAll('button, input, textarea, select, summary')].filter(
           node => !node.disabled && node.getClientRects().length > 0);
         const next = event.shiftKey ? focusable.at(-1) : focusable[0];
+        const edge = event.shiftKey ? focusable[0] : focusable.at(-1);
+        if (root.activeElement === edge && next) { event.preventDefault(); next.focus(); }
+      }
+    });
+    form.addEventListener('keyup', event => event.stopPropagation());
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (saving || removing) return;
+      saving = save.disabled = close.disabled = toggle.disabled = true;
+      error.hidden = true;
+      try {
