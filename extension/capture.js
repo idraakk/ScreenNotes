@@ -474,3 +474,22 @@
     stage.addEventListener('lostpointercapture', endDrag);
     for (const input of Object.values(coords)) input.addEventListener('change', () => {
       const left = clamp(Number(coords.left.value), 99);
+      const top = clamp(Number(coords.top.value), 99);
+      crop = { left, top, width: Math.max(1, clamp(Number(coords.width.value), 100 - left)),
+        height: Math.max(1, clamp(Number(coords.height.value), 100 - top)) };
+      for (const key of Object.keys(crop)) coords[key].value = crop[key];
+      draw();
+    });
+    toggle.addEventListener('click', () => { snip = !snip; draw(); });
+    draw();
+
+    function dismiss(restoreFocus = true) {
+      host.remove();
+      editor = undefined;
+      if (restoreFocus && previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+    }
+    editor = { host, dismiss: () => { if (!saving) dismiss(false); } };
+    close.addEventListener('click', () => { if (!saving) dismiss(); });
+    form.addEventListener('keydown', event => {
+      event.stopPropagation();
+      if (event.key === 'Escape' && !saving) { event.preventDefault(); dismiss(); }
