@@ -464,3 +464,13 @@
       crop = { left: Math.min(x, sx), top: Math.min(y, sy), width: Math.abs(x - sx), height: Math.abs(y - sy) };
       draw();
     });
+    function endDrag(event) {
+      if (drag?.id !== event.pointerId) return;
+      if (crop.width < 1 || crop.height < 1 || event.type !== 'pointerup') crop = drag.previous;
+      drag = undefined;
+      draw();
+    }
+    stage.addEventListener('pointerup', endDrag);
+    stage.addEventListener('lostpointercapture', endDrag);
+    for (const input of Object.values(coords)) input.addEventListener('change', () => {
+      const left = clamp(Number(coords.left.value), 99);
