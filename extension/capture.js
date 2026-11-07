@@ -380,3 +380,20 @@
 
     function updatePicker() {
       const active = currentTopic();
+      const ordered = [...picker.topics].sort((a, b) => a.name.localeCompare(b.name));
+      saved.replaceChildren(element('option', { value: '' }, 'Choose a previous label'),
+        ...ordered.map(topic => element('option', { value: topic.id }, topic.name)));
+      saved.value = active?.id || '';
+      pickerRow.hidden = ordered.length === 0;
+      clear.hidden = !label.value;
+      remove.hidden = !active;
+      removeBox.hidden = true;
+      help.textContent = picker.unavailable ? 'Saved labels are unavailable. You can still type a label.'
+        : active?.id && active.id === picker.lastTopicId ? 'Last used label. Keep it, pick another, or clear it.'
+          : active ? 'This capture will join the selected topic.'
+            : label.value.trim() ? 'Save this capture to reuse the label later.'
+              : 'Type a new topic label or leave this blank.';
+    }
+
+    label.addEventListener('input', updatePicker);
+    clear.addEventListener('click', () => {
