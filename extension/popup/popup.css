@@ -1,0 +1,11 @@
+body { width: 372px; padding: 0 20px 14px; }
+header { display:flex; align-items:center; gap:12px; margin:0 -20px 17px; padding:17px 20px; background:#203e32; color:#fff9e8; border-bottom:3px solid #cfa45b; }
+h1 { font:500 29px/1 Georgia,serif; letter-spacing:-1px; margin:0; }
+button { display:flex; gap:11px; align-items:center; width:100%; padding:13px; margin-top:7px; text-align:left; }
+button svg { flex:none; }
+button span:first-of-type { flex:1; }
+#frame-key { color:white; background:#16392e; border-color:#8aab98; }
+#library { margin-top:14px; background:transparent; border-width:1px 0; border-radius:0; }
+#status, #shortcuts { color:var(--muted); font-size:14px; }
+#shortcuts { padding:4px 0; }
+#status:empty { display:none; }
