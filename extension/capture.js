@@ -415,3 +415,18 @@
     });
     removeCancel.addEventListener('click', () => { removeBox.hidden = true; remove.focus(); });
     removeConfirm.addEventListener('click', async () => {
+      const active = currentTopic();
+      if (!active || removing || saving) return;
+      const original = label.value;
+      removing = save.disabled = removeConfirm.disabled = true;
+      error.hidden = true;
+      try {
+        picker = await send({ type: 'delete-topic', id: active.id });
+        if (label.value === original) label.value = '';
+        updatePicker();
+        label.focus();
+      } catch (cause) {
+        error.textContent = cause.message;
+        error.hidden = false;
+      } finally {
+        removing = save.disabled = removeConfirm.disabled = false;
