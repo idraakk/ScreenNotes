@@ -397,3 +397,13 @@
 
     label.addEventListener('input', updatePicker);
     clear.addEventListener('click', () => {
+      label.value = '';
+      updatePicker();
+      label.focus();
+    });
+    saved.addEventListener('change', () => {
+      if (!saved.value) return;
+      label.value = picker.topics.find(topic => topic.id === saved.value)?.name || '';
+      updatePicker();
+    });
+    remove.addEventListener('click', () => {
