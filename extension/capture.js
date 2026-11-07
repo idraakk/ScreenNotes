@@ -541,3 +541,18 @@
   document.addEventListener('yt-navigate-start', () => editor?.dismiss());
   window.addEventListener('keydown', event => {
     if (editor || capturing || event.repeat || event.isComposing || !event.shiftKey || event.ctrlKey || event.metaKey) return;
+    const mode = { KeyS: 'frame', KeyU: 'snip' }[event.code];
+    if (!mode || (location.pathname !== '/watch' && !location.pathname.startsWith('/shorts/'))) return;
+    if (event.composedPath().some(target => target instanceof HTMLElement
+      && (target.isContentEditable || target.matches('input, textarea, select, [role="textbox"], [role="searchbox"]')))) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    capture(mode);
+  }, { capture: true });
+  chrome.runtime.onMessage.addListener((message, sender, respond) => {
+    if (message.type !== 'start-capture' || sender.id !== chrome.runtime.id) return false;
+    capture(message.mode);
+    respond(true);
+    return false;
+  });
+})();
