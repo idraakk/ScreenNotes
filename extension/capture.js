@@ -407,3 +407,11 @@
       updatePicker();
     });
     remove.addEventListener('click', () => {
+      const active = currentTopic();
+      if (!active) return;
+      removeMessage.textContent = `Delete “${active.name}” from your library? Its screenshots and study notes will be kept.`;
+      removeBox.hidden = false;
+      removeCancel.focus();
+    });
+    removeCancel.addEventListener('click', () => { removeBox.hidden = true; remove.focus(); });
+    removeConfirm.addEventListener('click', async () => {
