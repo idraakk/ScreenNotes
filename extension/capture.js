@@ -446,3 +446,21 @@
     }
 
     const clamp = (value, max = 100) => Math.min(max, Math.max(0, value));
+    function point(event) {
+      const rect = stage.getBoundingClientRect();
+      return [clamp(100 * (event.clientX - rect.left) / rect.width),
+        clamp(100 * (event.clientY - rect.top) / rect.height)];
+    }
+    stage.addEventListener('pointerdown', event => {
+      if (!snip || saving || event.button !== 0 || drag) return;
+      event.preventDefault();
+      stage.setPointerCapture(event.pointerId);
+      drag = { id: event.pointerId, start: point(event), previous: crop };
+    });
+    stage.addEventListener('pointermove', event => {
+      if (drag?.id !== event.pointerId) return;
+      const [x, y] = point(event);
+      const [sx, sy] = drag.start;
+      crop = { left: Math.min(x, sx), top: Math.min(y, sy), width: Math.abs(x - sx), height: Math.abs(y - sy) };
+      draw();
+    });
