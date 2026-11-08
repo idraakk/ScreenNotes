@@ -58,3 +58,12 @@ export function parseWatchChapters(html, videoId) {
     const match = line.trim().match(/^(\d{1,3}(?::[0-5]\d){1,2})\s*[-–—|:)]?\s+(.+)$/);
     if (match) chapters.push({ time: match[1].split(':').reduce((a, b) => 60 * a + Number(b), 0), title: match[2] });
   }
+  const valid = chapters.length >= 3 && chapters[0].time === 0
+    && chapters.every((c, i) => (chapters[i + 1]?.time ?? duration) - c.time >= 10);
+  return { duration, chapters: valid ? chapters : [], source: valid ? 'Creator timestamps' : '' };
+}
+
+const lookups = new Map();
+
+export function chapterLookup(id, updated) {
+  if (!lookups.has(id)) {
