@@ -67,3 +67,20 @@ export function renderLectureMap(container, notes, state, chooseTopic, chooseCha
   for (const topic of topics) topic.count = counts.get(topic.key);
   const chapters = lookup?.chapters?.length ? lookup.chapters : [...ordered].reverse().find(n => n.chapters?.length)?.chapters || [];
   const index = chapters.findIndex(c => c.time === state.chapter);
+  const heading = element('header');
+  heading.append(element('h2', 'Lecture map'), element('small', ((known || lookup?.duration) ? 'Video length ' : 'Last capture ') + formatTime(lookup?.duration || known || last)));
+  container.append(heading, track('Topics', topics, extent, chooseTopic, state.topic, ordered.length));
+  container.append(element('small', 'Topics are spaced by screenshot count and ordered by playback time.'));
+  if (chapters.length) {
+    const chapterEntries = chapters.map((chapter, i) => {
+      const end = chapters[i + 1]?.time ?? Infinity;
+      const count = ordered.filter(note => note.time >= chapter.time && note.time < end).length;
+      return { ...chapter, key: chapter.time, color: colors[i % colors.length], count };
+    });
+    container.append(track('Chapters', chapterEntries, extent, key => chooseChapter(key === '' ? null : key), state.chapter));
+    const outline = element('details');
+    outline.className = 'chapter-outline';
+    outline.open = Boolean(indexWasOpen);
+    outline.append(element('summary', 'Chapter index · ' + chapters.length));
+    outline.append(element('small', lookup?.source || 'Chapters saved from the YouTube watch page'));
+    for (const [i, chapter] of chapterEntries.entries()) {
