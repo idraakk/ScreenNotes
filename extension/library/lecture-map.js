@@ -98,3 +98,17 @@ export function renderLectureMap(container, notes, state, chooseTopic, chooseCha
     container.append(outline);
   }
   if (!chapters.length && lookup) {
+    const status = element('div', lookup.status === 'checking' ? 'Checking YouTube for chapters…'
+      : lookup.status === 'unavailable' ? 'Couldn’t check the public chapter list.' : 'No chapter markers or valid creator timestamps were found on the public watch page.');
+    status.className = 'chapter-status';
+    status.setAttribute('role', 'status');
+    if (lookup.status !== 'checking') {
+      const button = element('button', 'Check again');
+      button.type = 'button';
+      button.onclick = retry;
+      status.append(button);
+    }
+    container.append(status);
+  }
+  return index < 0 ? null : { start: chapters[index].time, end: chapters[index + 1]?.time ?? Infinity };
+}
