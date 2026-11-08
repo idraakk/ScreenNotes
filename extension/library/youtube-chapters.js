@@ -33,3 +33,11 @@ function findChapterMarkers(root) {
 }
 
 export function parseWatchChapters(html, videoId) {
+  const details = initialJson(html, 'ytInitialPlayerResponse')?.videoDetails;
+  if (!details || details.videoId !== videoId) throw new Error('Video metadata unavailable');
+  const duration = Number(details.lengthSeconds);
+  if (!Number.isFinite(duration) || duration <= 0) throw new Error('Video duration unavailable');
+  const data = initialJson(html, 'ytInitialData');
+  const markers = findChapterMarkers(data?.playerOverlays);
+  for (const key of ['DESCRIPTION_CHAPTERS', 'AUTO_CHAPTERS']) {
+    for (const marker of markers.filter(entry => entry?.key === key)) {
