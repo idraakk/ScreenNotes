@@ -55,3 +55,15 @@ export function renderLectureMap(container, notes, state, chooseTopic, chooseCha
   const known = ordered.reduce((max, n) => Math.max(max, n.duration || 0), 0);
   const extent = Math.max(lookup?.duration || 0, known, last, 1);
   const topics = [];
+  const counts = new Map();
+  for (const [index, note] of ordered.entries()) {
+    const key = note.topicId ? 'topic:' + note.topicId : 'unlabeled';
+    counts.set(key, (counts.get(key) || 0) + 1);
+    const previous = topics.at(-1);
+    if (previous?.key === key) previous.size++;
+    else topics.push({ time: note.time, title: note.topicName || 'Unlabeled', key, start: index, size: 1,
+      color: topicPalette.get(note.topicId) || '#626963' });
+  }
+  for (const topic of topics) topic.count = counts.get(topic.key);
+  const chapters = lookup?.chapters?.length ? lookup.chapters : [...ordered].reverse().find(n => n.chapters?.length)?.chapters || [];
+  const index = chapters.findIndex(c => c.time === state.chapter);
