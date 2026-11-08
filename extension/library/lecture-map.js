@@ -39,3 +39,19 @@ function track(label, entries, duration, choose, selected, captureCount = 0) {
     }
     bar.append(button);
   }
+  picker.onchange = () => choose(picker.value === '' ? '' : entries[Number(picker.value)].key);
+  group.append(caption, bar, picker);
+  return group;
+}
+
+export function renderLectureMap(container, notes, state, chooseTopic, chooseChapter, lookup, retry, topicPalette) {
+  const indexWasOpen = container.dataset.video === state.video && container.querySelector('details')?.open;
+  container.dataset.video = state.video;
+  container.replaceChildren();
+  container.hidden = !notes.length;
+  if (!notes.length) return null;
+  const ordered = [...notes].sort((a, b) => a.time - b.time || a.createdAt - b.createdAt);
+  const last = ordered.at(-1).time;
+  const known = ordered.reduce((max, n) => Math.max(max, n.duration || 0), 0);
+  const extent = Math.max(lookup?.duration || 0, known, last, 1);
+  const topics = [];
