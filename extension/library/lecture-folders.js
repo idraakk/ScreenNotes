@@ -13,3 +13,12 @@ export function lectureFolders(notes) {
   for (const note of [...notes].sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id))) {
     let collection = standalone;
     if (note.playlistId) {
+      let playlist = playlists.get(note.playlistId);
+      if (!playlist) {
+        playlist = { id: note.playlistId, title: '', videos: new Map(), count: 0 };
+        playlists.set(note.playlistId, playlist);
+      }
+      playlist.title = note.playlistTitle || playlist.title;
+      playlist.count++;
+      collection = playlist.videos;
+    }
