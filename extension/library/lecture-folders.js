@@ -22,3 +22,18 @@ export function lectureFolders(notes) {
       playlist.count++;
       collection = playlist.videos;
     }
+    const current = collection.get(note.videoId) || { id: note.videoId, cover: note, previews: [], position: null, count: 0 };
+    current.title = note.videoTitle;
+    if (note.playlistIndex) current.position = Math.min(current.position ?? Infinity, note.playlistIndex);
+    current.count++;
+    if (current.previews.length < 2) current.previews.push(note);
+    collection.set(note.videoId, current);
+  }
+  return {
+    playlists: [...playlists.values()]
+      .map(item => ({ ...item, title: item.title || `Playlist ${item.id}`, videos: orderedVideos(item.videos) }))
+      .sort((a, b) => compare(a.title, b.title) || a.id.localeCompare(b.id))
+      .map((item, index) => ({ ...item, number: index + 1, cover: item.videos[0].cover })),
+    standalone: orderedVideos(standalone)
+  };
+}
