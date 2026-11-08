@@ -19,3 +19,17 @@ function initialJson(html, variable) {
 }
 
 function findChapterMarkers(root) {
+  const pending = [root];
+  const markers = [];
+  while (pending.length) {
+    const entry = pending.pop();
+    if (!entry || typeof entry !== 'object') continue;
+    if (Array.isArray(entry.markersMap)) markers.push(...entry.markersMap);
+    for (const child of Object.values(entry)) {
+      if (child && typeof child === 'object') pending.push(child);
+    }
+  }
+  return markers;
+}
+
+export function parseWatchChapters(html, videoId) {
