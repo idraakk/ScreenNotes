@@ -67,3 +67,18 @@ const lookups = new Map();
 
 export function chapterLookup(id, updated) {
   if (!lookups.has(id)) {
+    const entry = { status: 'checking', chapters: [] };
+    lookups.set(id, entry);
+    fetch('https://www.youtube.com/watch?v=' + encodeURIComponent(id), {
+      credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(8000)
+    }).then(async response => {
+      if (!response.ok) throw new Error();
+      Object.assign(entry, parseWatchChapters(await response.text(), id), { status: 'checked' });
+    }).catch(() => { entry.status = 'unavailable'; }).finally(updated);
+  }
+  return lookups.get(id);
+}
+
+export function retryChapterLookup(id) {
+  lookups.delete(id);
+}
