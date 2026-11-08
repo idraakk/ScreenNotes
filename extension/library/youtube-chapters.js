@@ -41,3 +41,20 @@ export function parseWatchChapters(html, videoId) {
   const markers = findChapterMarkers(data?.playerOverlays);
   for (const key of ['DESCRIPTION_CHAPTERS', 'AUTO_CHAPTERS']) {
     for (const marker of markers.filter(entry => entry?.key === key)) {
+      const items = marker.value?.chapters;
+      if (!Array.isArray(items)) continue;
+      const chapters = items.map(item => ({
+        time: Number(item?.chapterRenderer?.timeRangeStartMillis) / 1000,
+        title: item?.chapterRenderer?.title?.simpleText || item?.chapterRenderer?.title?.runs?.map(run => run.text).join('') || ''
+      }));
+      if (chapters.length && chapters.every((c, i) => c.title && c.time >= 0 && c.time < duration
+        && (!i || c.time > chapters[i - 1].time))) {
+        return { chapters, duration, source: key === 'AUTO_CHAPTERS' ? 'Automatic YouTube chapters' : 'YouTube player chapters' };
+      }
+    }
+  }
+  const chapters = [];
+  for (const line of (details.shortDescription || '').split(/\r?\n/)) {
+    const match = line.trim().match(/^(\d{1,3}(?::[0-5]\d){1,2})\s*[-–—|:)]?\s+(.+)$/);
+    if (match) chapters.push({ time: match[1].split(':').reduce((a, b) => 60 * a + Number(b), 0), title: match[2] });
+  }
