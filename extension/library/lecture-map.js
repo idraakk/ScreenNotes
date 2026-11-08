@@ -23,3 +23,19 @@ function track(label, entries, duration, choose, selected, captureCount = 0) {
     const count = entry.count + (entry.count === 1 ? ' screenshot' : ' screenshots');
     const name = formatTime(entry.time) + '  ' + entry.title + ' · ' + count
       + (label === 'Chapters' ? ' · ' + formatTime(span) + ' long' : '');
+    const button = element('button', entry.title + ' · ' + entry.count);
+    button.type = 'button';
+    button.title = name;
+    button.setAttribute('aria-label', name);
+    button.setAttribute('aria-pressed', String(selected === entry.key));
+    button.style.left = (100 * (captureCount ? entry.start / captureCount : entry.time / duration)) + '%';
+    button.style.width = (100 * (captureCount ? entry.size / captureCount : span / duration)) + '%';
+    button.style.backgroundColor = entry.color;
+    button.onclick = () => choose(selected === entry.key ? '' : entry.key);
+    if (!listed.has(entry.key)) {
+      listed.add(entry.key);
+      picker.add(new Option(name, String(index)));
+      if (entry.key === selected) picker.value = String(index);
+    }
+    bar.append(button);
+  }
