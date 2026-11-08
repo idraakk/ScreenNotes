@@ -84,3 +84,17 @@ export function renderLectureMap(container, notes, state, chooseTopic, chooseCha
     outline.append(element('summary', 'Chapter index · ' + chapters.length));
     outline.append(element('small', lookup?.source || 'Chapters saved from the YouTube watch page'));
     for (const [i, chapter] of chapterEntries.entries()) {
+      const row = element('button');
+      row.type = 'button';
+      row.style.setProperty('--swatch', colors[i % colors.length]);
+      row.setAttribute('aria-pressed', String(state.chapter === chapter.time));
+      const end = chapters[i + 1]?.time ?? extent;
+      row.append(element('time', formatTime(chapter.time)), element('strong', chapter.title),
+        element('span', formatTime(end - chapter.time) + ' long'), element('span',
+          chapter.count + (chapter.count === 1 ? ' screenshot' : ' screenshots')));
+      row.onclick = () => chooseChapter(state.chapter === chapter.time ? null : chapter.time);
+      outline.append(row);
+    }
+    container.append(outline);
+  }
+  if (!chapters.length && lookup) {
