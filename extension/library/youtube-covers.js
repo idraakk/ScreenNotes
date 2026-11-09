@@ -35,3 +35,16 @@ function playlistVideos(content) {
 }
 
 export function parsePlaylistPage(html) {
+  const json = /(?:\bytInitialData|window\[["']ytInitialData["']\])\s*=\s*(\{[\s\S]*?\})\s*;?\s*<\/script\s*>/i.exec(html)?.[1];
+  let data;
+  try { if (json) data = JSON.parse(json); } catch { /* Use public share metadata when available. */ }
+  const sidebar = data?.sidebar?.playlistSidebarRenderer?.items?.find(item => item.playlistSidebarPrimaryInfoRenderer)
+    ?.playlistSidebarPrimaryInfoRenderer?.thumbnailRenderer;
+  const header = data?.header?.playlistHeaderRenderer?.playlistHeaderBanner?.heroPlaylistThumbnailRenderer;
+  const modern = data?.header?.pageHeaderRenderer?.content?.pageHeaderViewModel?.image;
+  const image = bestImage(sidebar?.playlistCustomThumbnailRenderer?.thumbnail?.thumbnails)
+    || bestImage(modern?.contentPreviewImageViewModel?.image?.sources)
+    || bestImage(header?.thumbnail?.thumbnails)
+    || bestImage(sidebar?.playlistVideoThumbnailRenderer?.thumbnail?.thumbnails);
+  let shareImage = '';
+  if (!image) {
