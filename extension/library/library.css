@@ -8,3 +8,13 @@
 .nav-item { display: flex; align-items: center; width: 100%; gap: 10px; text-align: left; background: transparent; border-color: transparent; padding: 9px 10px; }
 .nav-item[aria-current="true"] { background: #e8e2f4; border-color: #d6cbe9; color: #483686; }
 .nav-item .nav-title { flex: 1; overflow-wrap: anywhere; }
+.nav-item .nav-icon { display: grid; place-items: center; flex: 0 0 27px; min-height: 27px; font-size: 20px; line-height: 1;
+  border-radius: 6px; background: #e8e2f1; text-align: center; color: var(--accent); }
+.nav-item .count { font-size: 13px; color: var(--muted); }
+.nav-empty { padding: 0 10px; color: var(--muted); font-size: 14px; }
+.sidebar-bottom { margin-top: auto; }
+.shortcut-card { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 13px 11px 7px; }
+.shortcut-card h2 { color: var(--text); letter-spacing: 0; font-size: 15px; text-transform: none; margin: 0 0 9px; }
+.shortcut-card div { display: flex; justify-content: space-between; gap: 5px; align-items: center; margin: 7px 0; color: var(--muted); font-size: 13px; }
+.shortcut-card button { font-size: 14px; padding: 5px 0; }
+.shortcut-card .page-shortcuts { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-block: 6px; font-size: 13px; color: var(--muted); }
