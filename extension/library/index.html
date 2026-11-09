@@ -116,3 +116,23 @@
           <button class="primary" type="submit">Save markup</button><button id="mark-cancel" type="button">Cancel</button></div>
         <p id="mark-status" role="status"></p>
       </form>
+    </section>
+    <aside id="viewer-details" class="viewer-details" aria-label="Notes and tools" hidden>
+      <h2 id="viewer-title"></h2>
+      <p id="viewer-source"></p>
+      <div id="viewer-topic"></div>
+      <p id="viewer-board" hidden></p>
+      <section id="viewer-note" class="study-note" aria-label="Study note" hidden><h3>Study note</h3><p id="viewer-body"></p></section>
+      <div id="viewer-tags" class="tags"></div>
+      <div class="viewer-actions">
+        <a class="button primary" id="watch" target="_blank" rel="noopener">Open at timestamp ↗</a>
+        <button id="download" type="button">Download image</button>
+        <button id="download-original" type="button" hidden>Download original</button>
+        <button id="mark-start" type="button">Mark up image</button>
+        <button id="review-toggle" type="button">Review later</button>
+        <button id="recall-toggle" type="button" hidden>Quiz me</button>
+        <button id="edit-start" type="button">Edit note</button>
+        <button id="delete-start" type="button" class="danger">Delete</button>
+      </div>
+      <details id="version-list" hidden><summary>Frame history <span id="version-count"></span></summary><div id="versions"></div></details>
+      <div id="version-actions" hidden><p id="version-label"></p><button id="version-back" type="button">Back to current</button> <button id="version-restore" type="button">Restore this frame</button></div>
