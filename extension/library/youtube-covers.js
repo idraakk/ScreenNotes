@@ -48,3 +48,12 @@ export function parsePlaylistPage(html) {
     || bestImage(sidebar?.playlistVideoThumbnailRenderer?.thumbnail?.thumbnails);
   let shareImage = '';
   if (!image) {
+    const meta = /<meta\b[^>]*\bproperty\s*=\s*["']og:image["'][^>]*>/i.exec(html)?.[0];
+    shareImage = safeImage(meta && /\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(meta)?.slice(1).find(Boolean));
+  }
+  return { cover: image || shareImage, videos: playlistVideos(data?.contents) };
+}
+
+export function playlistCover(id) {
+  if (!/^[\w-]{1,150}$/.test(id)) return Promise.resolve(null);
+  if (!covers.has(id)) {
