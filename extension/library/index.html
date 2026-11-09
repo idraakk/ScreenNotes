@@ -136,3 +136,16 @@
       </div>
       <details id="version-list" hidden><summary>Frame history <span id="version-count"></span></summary><div id="versions"></div></details>
       <div id="version-actions" hidden><p id="version-label"></p><button id="version-back" type="button">Back to current</button> <button id="version-restore" type="button">Restore this frame</button></div>
+      <form id="edit" hidden>
+        <label>Topic label<input id="edit-topic" list="edit-topics" maxlength="80" autocomplete="off"></label>
+        <datalist id="edit-topics"></datalist>
+        <label>Screenshot title<input id="edit-label" maxlength="120"></label>
+        <label>Study note<textarea id="edit-body" rows="4" maxlength="4000"></textarea></label>
+        <label>Recall question<input id="edit-prompt" maxlength="500"></label>
+        <label>Folder<input id="edit-folder" list="edit-folders" maxlength="80" autocomplete="off"></label>
+        <datalist id="edit-folders"></datalist>
+        <label id="link-board-wrap">Link to another screenshot in this lecture<select id="link-board"></select></label>
+        <label id="unlink-wrap" hidden><input type="checkbox" id="unlink-board"> Remove from board series</label>
+        <label>Tags (comma separated)<input id="edit-tags" maxlength="500"></label>
+        <div><button class="primary" type="submit">Save changes</button><button type="button" id="edit-cancel">Cancel</button></div>
+      </form>
