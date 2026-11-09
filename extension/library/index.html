@@ -173,3 +173,15 @@
       <button id="remove-cancel" type="button">Cancel</button>
     </form>
     <p id="manage-status" role="status"></p>
+  </dialog>
+  <dialog id="transfer" aria-labelledby="transfer-title">
+    <div class="dialog-heading"><h2 id="transfer-title">Export &amp; import</h2><button type="button" data-close="transfer" autofocus>Close <span aria-hidden="true">×</span></button></div>
+    <div class="transfer-option"><div><h3>Back up your library</h3><p>Download your notes and original images as a JSON file.</p></div><button id="backup" type="button">Download backup</button></div>
+    <div class="transfer-option"><div><h3>Restore a backup</h3><p>Import missing notes into this library. Existing notes are kept.</p></div><button id="import" type="button">Choose file</button><input id="import-file" type="file" accept=".json,application/json" hidden></div>
+    <div class="transfer-option"><div><h3>Print this view</h3><p>Print your current selection or save it as a PDF.</p></div><button id="print" type="button">Print notes</button></div>
+    <p id="transfer-status" role="status"></p>
+  </dialog>
+  <div id="feedback" role="status" class="feedback" hidden></div>
+  <section id="printout" aria-label="Printable notes"></section>
+</body>
+</html>
