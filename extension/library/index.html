@@ -149,3 +149,17 @@
         <label>Tags (comma separated)<input id="edit-tags" maxlength="500"></label>
         <div><button class="primary" type="submit">Save changes</button><button type="button" id="edit-cancel">Cancel</button></div>
       </form>
+      <form id="delete" hidden>
+        <p>Delete this screenshot and its note from your library?</p>
+        <button type="submit" class="danger">Delete note</button><button type="button" id="delete-cancel">Cancel</button>
+      </form>
+    </aside>
+    <p class="error" id="viewer-error" role="alert" hidden></p>
+   </div>
+  </dialog>
+  <dialog id="folder-manager" aria-labelledby="folder-title">
+    <div class="dialog-heading"><h2 id="folder-title">Folders</h2><button type="button" data-close="folder-manager" autofocus>Close</button></div>
+    <form id="create-folder"><label>New folder<input id="folder-name" maxlength="80" required></label><button class="primary" type="submit">Create folder</button></form>
+    <div id="folder-list"></div>
+    <form id="remove-folder" hidden><p id="folder-removal"></p><button class="danger" type="submit">Remove folder</button> <button id="folder-cancel" type="button">Cancel</button></form>
+    <p id="folder-status" role="status"></p>
