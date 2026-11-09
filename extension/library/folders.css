@@ -1,0 +1,13 @@
+#folder-path { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 7px 0 2px; color: var(--muted); }
+#folder-path button { padding: 3px 5px; }
+#folder-path span[aria-current] { overflow-wrap: anywhere; }
+#folder-path #folder-back { background: var(--surface); border-color: var(--line); padding: 5px 9px; margin-right: 6px; }
+.lecture-section { margin-bottom: 32px; }
+.lecture-section h2 { font-size: 19px; margin: 0 0 14px; letter-spacing: -.018em; }
+.lecture-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 248px), 1fr)); gap: 22px 24px; }
+.lecture-card { display: grid; grid-template-rows: auto 1fr; min-width: 0; text-align: left; border-radius: 13px;
+  padding: 8px; background: transparent; border: 1px solid transparent; }
+.lecture-card:hover:not(:disabled) { background: var(--surface); border-color: var(--line); box-shadow: 0 4px 16px #3325480c; }
+.lecture-stack { position: relative; display: grid; isolation: isolate; }
+.lecture-stack:has(.lecture-layer) { padding: 12px 14px 0 0; }
+.lecture-back { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
