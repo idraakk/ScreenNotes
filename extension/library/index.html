@@ -70,3 +70,20 @@
               <label><span>Sort by</span><select id="sort">
                 <option value="newest">Newest saved</option><option value="oldest">Oldest saved</option>
                 <option value="timestamp">Video timestamp</option><option value="playlist">Playlist order</option>
+                <option value="video">Video title</option><option value="topic">Topic label</option><option value="serial">Capture number</option>
+              </select></label>
+              <label><span>Group by</span><select id="group"><option value="none">None</option><option value="playlist">Playlist</option><option value="video">Video</option><option value="topic">Topic label</option><option value="board">Board series</option><option value="folder">Folder</option></select></label>
+            </div>
+            <div class="layout-controls">
+              <fieldset class="segmented" aria-label="Layout">
+                <button type="button" data-layout="grid" aria-label="Grid" title="Grid"><i class="grid-icon" aria-hidden="true"></i></button>
+                <button type="button" data-layout="list" aria-label="List" title="List"><i class="list-icon" aria-hidden="true"></i></button>
+                <button type="button" data-layout="study" aria-label="Study view" title="Study view"><i class="study-icon" aria-hidden="true"></i></button>
+              </fieldset>
+              <label id="size-wrap"><span>Card size</span><select id="size"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select></label>
+            </div>
+          </div>
+          </div>
+          <div class="results-bar"><p id="result-count" aria-live="polite"></p><div><button class="quiet" id="quiz" type="button" hidden>Start recall</button><button class="quiet" id="reset" type="button" hidden>Clear filters</button></div></div>
+          <div id="results" aria-busy="true"></div>
+          <button type="button" id="more" hidden>Show more notes</button>
