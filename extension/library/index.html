@@ -53,3 +53,12 @@
           </div>
           <button class="primary revise" type="button" id="revise" hidden>▷ &nbsp; Revise video</button>
           <button class="quiet" type="button" id="demo">Explore sample notes</button>
+        </section>
+        <section id="demo-banner" class="banner" hidden>Sample library <span>These example captures are separate from your saved notes.</span><button id="leave-demo" type="button">Return to my notes</button></section>
+        <section aria-label="Notes" class="notes-section">
+          <section id="lecture-map" class="lecture-map" aria-label="Lecture timeline" hidden></section>
+          <button id="filter-toggle" type="button" aria-controls="gallery-controls" aria-expanded="false" hidden>Filters &amp; layout</button>
+          <div id="gallery-controls">
+          <section id="topic-strip" class="topic-strip" aria-labelledby="topic-heading" hidden>
+            <div class="topic-heading"><h2 id="topic-heading">Topic labels</h2><button id="manage-topics" class="quiet" type="button" aria-haspopup="dialog">Manage labels</button></div>
+            <div id="topic-filters" class="topic-filters" role="group" aria-label="Filter by topic label"></div>
