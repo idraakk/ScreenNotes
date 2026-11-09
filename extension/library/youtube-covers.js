@@ -57,3 +57,12 @@ export function parsePlaylistPage(html) {
 export function playlistCover(id) {
   if (!/^[\w-]{1,150}$/.test(id)) return Promise.resolve(null);
   if (!covers.has(id)) {
+    const url = new URL('https://www.youtube.com/playlist');
+    url.searchParams.set('list', id);
+    const response = fetch(url, { credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(6500) })
+      .then(async result => result.ok ? parsePlaylistPage(await result.text()) : null)
+      .catch(() => null);
+    covers.set(id, response);
+  }
+  return covers.get(id);
+}
