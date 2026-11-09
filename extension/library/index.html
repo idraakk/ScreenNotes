@@ -87,3 +87,17 @@
           <div class="results-bar"><p id="result-count" aria-live="polite"></p><div><button class="quiet" id="quiz" type="button" hidden>Start recall</button><button class="quiet" id="reset" type="button" hidden>Clear filters</button></div></div>
           <div id="results" aria-busy="true"></div>
           <button type="button" id="more" hidden>Show more notes</button>
+        </section>
+      </div>
+    </main>
+  </div>
+  <dialog id="viewer" aria-labelledby="viewer-title">
+   <div class="viewer-shell">
+    <header class="viewer-header">
+      <button type="button" data-close="viewer" autofocus>← Library</button>
+      <p id="viewer-count" aria-live="polite"></p>
+      <div class="viewer-view-options"><button id="viewer-notes" type="button" aria-expanded="false" aria-controls="viewer-details" aria-keyshortcuts="Q" title="Show or hide notes (Q)"><span id="viewer-notes-label">Notes &amp; tools</span> <kbd aria-hidden="true">Q</kbd></button>
+      <button id="fullscreen" aria-keyshortcuts="F" title="Toggle full screen (F)" type="button">Full screen</button></div>
+    </header>
+    <section class="viewer-stage" aria-label="Screenshot browser">
+      <button id="previous" class="frame-arrow" type="button" aria-label="Previous screenshot" title="Previous screenshot (Left arrow)"><i aria-hidden="true"></i></button>
