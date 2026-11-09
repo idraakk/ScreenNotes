@@ -11,3 +11,17 @@
   <link rel="stylesheet" href="viewer.css">
   <link rel="stylesheet" href="studio.css">
   <script type="module" src="library.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to notes</a>
+  <div class="app">
+    <main id="main" tabindex="-1">
+      <header class="masthead">
+        <a class="wordmark" href="index.html"><img src="../assets/icon48.png" width="36" height="36" alt="">ScreenNotes</a>
+        <div class="top-actions">
+          <label class="search"><svg aria-hidden="true" width="19" height="19"><use href="../assets/symbols.svg#search"/></svg><input type="search" id="search" placeholder="Search notes, tags, videos…" aria-label="Search notes"><kbd aria-hidden="true">/</kbd></label>
+          <button id="export-menu" type="button" aria-haspopup="dialog"><span aria-hidden="true">↓</span> Export &amp; import</button>
+        </div>
+      </header>
+      <nav class="view-nav" aria-label="Study views">
+        <div id="collections"></div>
