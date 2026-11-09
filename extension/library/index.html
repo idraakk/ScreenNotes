@@ -101,3 +101,18 @@
     </header>
     <section class="viewer-stage" aria-label="Screenshot browser">
       <button id="previous" class="frame-arrow" type="button" aria-label="Previous screenshot" title="Previous screenshot (Left arrow)"><i aria-hidden="true"></i></button>
+      <figure id="frame-canvas">
+        <img id="full-image" alt="Saved video frame">
+        <canvas id="mark-canvas" aria-label="Screenshot drawing surface" hidden></canvas>
+        <div id="recall-card" hidden><p>RECALL</p><h3 id="recall-question"></h3><button id="reveal" class="primary" type="button">Reveal screenshot</button></div>
+      </figure>
+      <button id="advance" class="advance" type="button" hidden></button>
+      <button id="next" class="frame-arrow" type="button" aria-label="Next screenshot" title="Next screenshot (Right arrow)"><i aria-hidden="true"></i></button>
+      <form id="mark-tools" hidden>
+        <label>Tool<select id="mark-tool"><option value="pen">Pen</option><option value="highlight">Highlighter</option><option value="text">Text</option></select></label>
+        <label>Color<input id="mark-color" type="color" value="#ffdb72"></label>
+        <label id="mark-text-wrap" hidden>Text<input id="mark-text" maxlength="160"></label>
+        <div class="mark-actions"><button id="mark-undo" type="button">Undo</button><button id="mark-clear" type="button">Clear marks</button>
+          <button class="primary" type="submit">Save markup</button><button id="mark-cancel" type="button">Cancel</button></div>
+        <p id="mark-status" role="status"></p>
+      </form>
