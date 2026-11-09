@@ -22,3 +22,16 @@ function bestImage(values) {
 }
 
 function playlistVideos(content) {
+  const ids = new Set();
+  const nodes = [content];
+  while (nodes.length && ids.size < 12) {
+    const node = nodes.pop();
+    if (!node || typeof node !== 'object') continue;
+    const id = node.playlistVideoRenderer?.videoId || node.playlistPanelVideoRenderer?.videoId;
+    if (id && videoCover(id)) ids.add(id);
+    for (const child of Object.values(node).reverse()) if (child && typeof child === 'object') nodes.push(child);
+  }
+  return [...ids];
+}
+
+export function parsePlaylistPage(html) {
