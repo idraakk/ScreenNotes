@@ -163,3 +163,13 @@
     <div id="folder-list"></div>
     <form id="remove-folder" hidden><p id="folder-removal"></p><button class="danger" type="submit">Remove folder</button> <button id="folder-cancel" type="button">Cancel</button></form>
     <p id="folder-status" role="status"></p>
+  </dialog>
+  <dialog id="topic-manager" aria-labelledby="manage-title">
+    <div class="dialog-heading"><h2 id="manage-title">Manage topic labels</h2><button type="button" data-close="topic-manager" autofocus>Close <span aria-hidden="true">×</span></button></div>
+    <div id="manage-list"></div>
+    <form id="remove-topic" hidden>
+      <p id="remove-description"></p>
+      <button id="remove-submit" type="submit" class="danger">Delete label</button>
+      <button id="remove-cancel" type="button">Cancel</button>
+    </form>
+    <p id="manage-status" role="status"></p>
