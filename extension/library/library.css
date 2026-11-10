@@ -18,3 +18,13 @@
 .shortcut-card div { display: flex; justify-content: space-between; gap: 5px; align-items: center; margin: 7px 0; color: var(--muted); font-size: 13px; }
 .shortcut-card button { font-size: 14px; padding: 5px 0; }
 .shortcut-card .page-shortcuts { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-block: 6px; font-size: 13px; color: var(--muted); }
+.local-label { color: var(--muted); margin: 13px 3px 0; font-size: 13px; }
+.local-label span { display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%; background: var(--accent); vertical-align: 1px; }
+.topbar { display: flex; justify-content: flex-end; padding: 13px clamp(16px, 3vw, 42px); border-bottom: 1px solid var(--line); }
+.top-actions { display: flex; gap: 12px; align-items: center; }
+.search { display: flex; gap: 8px; align-items: center; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 0 10px; }
+.search:focus-within { outline: 2px solid var(--accent); }
+.search span { color: var(--accent); font-size: 22px; line-height: 1; }
+.search input { width: min(22vw, 240px); background: transparent; border: 0; outline: 0; padding: 8px 0; }
+.search input::placeholder { color: var(--muted); }
+.workspace { width: min(100%, 1840px); margin-inline: auto; padding: 28px clamp(16px, 3vw, 42px) 48px; }
