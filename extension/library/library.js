@@ -15,3 +15,24 @@ const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 const refs = Object.fromEntries($$('[id]').map(node => [node.id, node]));
 const pageSize = 48;
+const studySettings = {
+  layout: ['grid', 'list', 'study'],
+  size: ['medium', 'small', 'large'],
+  group: ['none', 'playlist', 'video', 'topic', 'board', 'folder'],
+  sort: ['playlist', 'newest', 'oldest', 'timestamp', 'video', 'topic', 'serial']
+};
+const preferenceKey = 'screennotes-view-v1';
+
+function readPreferences() {
+  try { return JSON.parse(localStorage.getItem(preferenceKey)) || {}; }
+  catch { return {}; }
+}
+
+const preferences = readPreferences();
+const settings = Object.fromEntries(Object.entries(studySettings).map(([key, options]) =>
+  [key, options.includes(preferences[key]) ? preferences[key] : options[0]]));
+const state = { chapter: null, lectureFolders: true, playlist: '', video: '', favorite: false, review: false, folder: '', board: '', tag: '', topic: '', topicView: false, query: '', demo: false, limit: pageSize,
+  layout: settings.layout, size: settings.size, group: settings.group, sort: settings.sort };
+const historyKey = 'screenNotesNavigation';
+if (history.state?.[historyKey]) Object.assign(state, history.state[historyKey]);
+refs.search.value = state.query;
