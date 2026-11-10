@@ -148,3 +148,13 @@ dialog h2, dialog h3, dialog p, dialog figure { margin: 0; }
   .banner { flex-wrap: wrap; }
   .banner span { flex-basis: 100%; }
 }
+@media print {
+  :root { color-scheme: light; color: black; }
+  body { background: white; font-size: 11pt; }
+  .app, dialog, .skip, .feedback { display: none !important; }
+  #printout { display: block; }
+  #printout article { break-inside: avoid; padding: 10px 0; border-bottom: 1px solid #ccc; }
+  #printout img { display: block; max-width: min(100%, 640px); max-height: 55vh; margin-block: 6px; }
+  #printout p { white-space: pre-wrap; overflow-wrap: anywhere; }
+  #printout a { color: #51429b; }
+}
