@@ -108,3 +108,13 @@ dialog h2, dialog h3, dialog p, dialog figure { margin: 0; }
 #viewer-body { white-space: pre-wrap; font-size: 15px; line-height: 1.6; }
 .viewer-actions { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 13px; }
 #edit, #delete { padding: 12px; border: 1px solid var(--line); border-radius: 8px; margin-top: 12px; }
+#edit label { display: grid; gap: 3px; margin-bottom: 8px; }
+#edit input, #edit textarea { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 6px; }
+#edit button + button, #delete button + button { margin-left: 8px; }
+#delete p { margin-bottom: 8px; }
+#viewer-error { margin-top: 8px; }
+.transfer-option { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; gap: 12px; border-top: 1px solid var(--line); }
+.transfer-option p, #transfer-status { color: var(--muted); }
+#manage-list { display: grid; gap: 7px; max-height: 48vh; overflow: auto; padding: 3px; }
+.manage-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.manage-row p { overflow-wrap: anywhere; }
