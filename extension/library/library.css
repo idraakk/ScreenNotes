@@ -48,3 +48,13 @@
 .list-icon { background: repeating-linear-gradient(transparent 0 3px,currentColor 3px 4px); }
 .study-icon { background: linear-gradient(currentColor,currentColor) center 70% / 100% 1px no-repeat; }
 .results-bar { display: flex; justify-content: space-between; align-items: center; min-height: 51px; }
+.results-bar p { font-size: 15px; color: var(--muted); margin: 0; }
+.topic-strip { margin-bottom: 16px; border: 1px solid #e0d8e9; border-radius: 12px; background: #f1edf7; padding: 12px 16px 15px; }
+.topic-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.topic-heading h2 { margin: 0; font-size: 18px; }
+.topic-heading .quiet { font-size: 15px; padding: 6px 8px; }
+.topic-filters { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 7px; }
+.topic-filter { max-width: 100%; overflow-wrap: anywhere; padding: 7px 11px; border-radius: 7px; font-size: 15px; }
+.topic-filter small { color: var(--muted); margin-left: 6px; }
+.topic-filter[aria-pressed="true"] { color: #493688; background: #e8dff6; border-color: #c1b1de; }
+.topic-chip { background: #eee8f7; color: #493886; border-color: #dad0ed; max-width: 100%; overflow-wrap: anywhere; border-radius: 6px; padding: 4px 9px; margin-bottom: 8px; font-size: 12px; }
