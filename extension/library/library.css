@@ -28,3 +28,13 @@
 .search input { width: min(22vw, 240px); background: transparent; border: 0; outline: 0; padding: 8px 0; }
 .search input::placeholder { color: var(--muted); }
 .workspace { width: min(100%, 1840px); margin-inline: auto; padding: 28px clamp(16px, 3vw, 42px) 48px; }
+.intro { display: flex; gap: 20px; justify-content: space-between; align-items: end; padding: 18px 0 26px; }
+.intro h1 { font: 500 clamp(37px, 4.3vw, 64px)/1.04 Georgia, serif; letter-spacing: -.042em; margin: 6px 0 10px; overflow-wrap: anywhere; }
+.intro h1:focus { outline: none; }
+.intro p { margin: 0; color: var(--muted); }
+.eyebrow, .intro .eyebrow { font: 600 13px/1.4 ui-monospace, monospace; letter-spacing: 1.5px; color: var(--accent); text-transform: uppercase; }
+.intro button { flex-shrink: 0; }
+.banner { background: #efebf7; color: #483686; border: 1px solid #d9cde8; border-radius: 10px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; margin-bottom: 16px; font-weight: 700; }
+.banner span { flex: 1; color: #5b5267; font-weight: 400; }
+.toolbar { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 12px; padding: 13px 14px; background: var(--sidebar); border: 1px solid var(--line); border-radius: 12px; }
+.filters, .layout-controls { display: flex; align-items: end; flex-wrap: wrap; gap: 9px; }
