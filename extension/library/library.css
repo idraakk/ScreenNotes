@@ -128,3 +128,13 @@ dialog h2, dialog h3, dialog p, dialog figure { margin: 0; }
 .skip:focus { transform: translateY(0); }
 #printout { display: none; }
 @media (max-width: 920px) {
+  .app { grid-template-columns: 224px minmax(0, 1fr); }
+  .sidebar { padding-inline: 10px; }
+  .brand { font-size: 17px; gap: 7px; }
+}
+@media (max-width: 690px) {
+  .app { display: block; }
+  .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 12px 16px; gap: 11px; }
+  .brand { padding: 0; }
+  .sidebar nav { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .sidebar nav h2, .sidebar-bottom { display: none; }
