@@ -88,3 +88,14 @@
 .note-grid[data-layout="list"] .picture { height: 100%; min-height: 98px; }
 .note-grid[data-layout="study"] .picture { aspect-ratio: auto; min-height: 130px; }
 .note-grid[data-layout="study"] .picture img { height: auto; max-height: 70vh; }
+.note-grid[data-layout="study"] .card-content { padding: 16px 20px; }
+.note-grid[data-layout="study"] .card-body { display: block; font-size: 15px; background: #f3eff7; padding: 10px 12px; border-left: 2px solid #8c79ba; border-radius: 0 6px 6px 0; }
+.empty { display: grid; justify-items: center; text-align: center; gap: 10px; margin: 0; padding: clamp(28px, 7vw, 92px) 16px; border-radius: 14px; border: 1px dashed #cbc1d8; background: #f3f0f5; }
+.empty img { width: 58px; height: 58px; }
+.empty h2, .empty p { margin: 0; }
+.empty h2 { font-size: 24px; letter-spacing: -.02em; }
+.empty p { max-width: 390px; color: var(--muted); }
+.empty .empty-actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 7px; }
+#more { display: block; margin: 20px auto 0; }
+dialog { width: min(760px, calc(100% - 26px)); max-height: calc(100% - 26px); color: var(--text); background: var(--surface); border: 1px solid #d6cedf; border-radius: 15px; padding: 18px; }
+dialog::backdrop { background: #1713209c; }
