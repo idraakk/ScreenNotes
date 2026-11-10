@@ -58,3 +58,13 @@
 .topic-filter small { color: var(--muted); margin-left: 6px; }
 .topic-filter[aria-pressed="true"] { color: #493688; background: #e8dff6; border-color: #c1b1de; }
 .topic-chip { background: #eee8f7; color: #493886; border-color: #dad0ed; max-width: 100%; overflow-wrap: anywhere; border-radius: 6px; padding: 4px 9px; margin-bottom: 8px; font-size: 12px; }
+.topic-chip:hover:not(:disabled) { background: #e3d9f2; }
+.note-grid { --minimum-card: 262px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--minimum-card)), 1fr)); gap: 16px; }
+.note-grid[data-size="small"] { --minimum-card: 190px; }
+.note-grid[data-size="large"] { --minimum-card: 375px; }
+.note-grid[data-layout="list"], .note-grid[data-layout="study"] { grid-template-columns: 1fr; }
+.note-grid[data-layout="study"] { max-width: 950px; margin-inline: auto; }
+.group { margin-bottom: 27px; }
+.group h2 { font-size: 17px; margin: 0 0 10px; overflow-wrap: anywhere; }
+.card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 13px; overflow: hidden; min-width: 0; }
+.card:hover { border-color: #b9adc8; }
