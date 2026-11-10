@@ -99,3 +99,12 @@
 #more { display: block; margin: 20px auto 0; }
 dialog { width: min(760px, calc(100% - 26px)); max-height: calc(100% - 26px); color: var(--text); background: var(--surface); border: 1px solid #d6cedf; border-radius: 15px; padding: 18px; }
 dialog::backdrop { background: #1713209c; }
+.dialog-heading { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 12px; }
+dialog h2, dialog h3, dialog p, dialog figure { margin: 0; }
+.viewer-details { overflow-wrap: anywhere; }
+#viewer-source { color: var(--muted); margin-block: 4px 8px; }
+.study-note { background: #f3eff7; border: 1px solid #d9cde9; border-left: 3px solid #8e7cbd; border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; }
+.study-note h3 { color: #554582; font-size: 12px; margin-bottom: 5px; }
+#viewer-body { white-space: pre-wrap; font-size: 15px; line-height: 1.6; }
+.viewer-actions { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 13px; }
+#edit, #delete { padding: 12px; border: 1px solid var(--line); border-radius: 8px; margin-top: 12px; }
