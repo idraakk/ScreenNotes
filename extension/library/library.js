@@ -36,3 +36,13 @@ const state = { chapter: null, lectureFolders: true, playlist: '', video: '', fa
 const historyKey = 'screenNotesNavigation';
 if (history.state?.[historyKey]) Object.assign(state, history.state[historyKey]);
 refs.search.value = state.query;
+let library = [];
+let libraryReady = false;
+let topics = [];
+let topicPalette = new Map();
+let folders = [];
+let boardNames = new Map();
+let sampleNotes = samples;
+let rows = [];
+let previewObserver;
+let refreshVersion = 0;
