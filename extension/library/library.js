@@ -550,3 +550,16 @@ async function loadPicture(img, note, demo, preview) {
 
 function tagButtons(note) {
   return note.tags.map(tag => {
+    const button = node('button', { class: 'tag', type: 'button', 'aria-label': `Filter by tag ${tag}` }, tag);
+    button.addEventListener('click', () => {
+      if (refs.viewer.open) refs.viewer.close();
+      state.tag = tag.toLowerCase();
+      redraw();
+      refs.tag.focus();
+    });
+    return button;
+  });
+}
+
+function topicChip(note) {
+  if (!note.topicName) return '';
