@@ -524,3 +524,14 @@ function renderResults(groups, playlists, directory) {
     remaining -= notes.length;
     if (state.group === 'none') refs.results.append(grid);
     else {
+      const label = state.group === 'playlist' ? playlists.get(key)?.title || 'Standalone videos'
+        : state.group === 'topic' ? notes[0].topicName || 'Unlabeled'
+          : state.group === 'board' ? boardNames.get(key) || 'Single captures'
+            : state.group === 'folder' ? notes[0].folderName || 'No folder' : notes[0].videoTitle;
+      refs.results.append(node('section', { class: 'group' }, node('h2', {}, label), grid));
+    }
+  }
+}
+
+async function loadPicture(img, note, demo, preview) {
+  try {
