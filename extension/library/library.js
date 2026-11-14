@@ -226,3 +226,16 @@ function selectTopic(value) {
   if (refs.viewer.open) refs.viewer.close();
   state.topic = value;
   redraw();
+  const active = [...refs['topic-filters'].children].find(button => button.dataset.topic === value);
+  (active || refs['page-title']).focus({ preventScroll: true });
+}
+
+function renderTopicFilters(notes) {
+  const choices = topicOptions(notes);
+  const unlabeled = notes.filter(note => !note.topicId).length;
+  const defaultValue = state.topicView ? 'labeled' : '';
+  if (state.topic.startsWith('topic:') && !choices.some(topic => `topic:${topic.id}` === state.topic)) {
+    const existing = (state.demo ? topicOptions(samples) : topics).find(topic => `topic:${topic.id}` === state.topic);
+    if (existing) choices.push({ ...existing, count: 0 });
+    else state.topic = defaultValue;
+  }
