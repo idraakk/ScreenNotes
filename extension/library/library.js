@@ -488,3 +488,14 @@ function renderResults(groups, playlists, directory) {
     if (!filtered && !state.favorite && !state.topicView && !state.folder && !state.review && !storageError) {
       actions.append(node('a', { class: 'button primary', href: 'https://www.youtube.com/', target: '_blank', rel: 'noopener' }, 'Open YouTube ↗'));
       if (!state.demo && !library.length) {
+        const sample = node('button', { type: 'button' }, 'Explore sample notes');
+        sample.addEventListener('click', () => setDemo(true));
+        actions.append(sample);
+      }
+    }
+    refs.results.append(node('section', { class: 'empty' }, node('img', { src: '../assets/icon128.png', alt: '' }),
+      node('h2', {}, heading), node('p', {}, description), actions));
+    return;
+  }
+
+  const pending = new WeakMap();
