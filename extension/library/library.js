@@ -64,3 +64,14 @@ let pendingFolder;
 let folderBusy = false;
 let viewerBusy = false;
 let transferBusy = false;
+let removingTopic = false;
+let pendingTopic;
+let feedbackTimer;
+let loadUrls = [];
+let printUrls = [];
+const editor = markupEditor({
+  canvas: refs['mark-canvas'], tool: refs['mark-tool'], color: refs['mark-color'], text: refs['mark-text'],
+  textWrap: refs['mark-text-wrap'], undo: refs['mark-undo'], clear: refs['mark-clear'], status: refs['mark-status']
+});
+
+function node(tag, attributes = {}, ...children) {
