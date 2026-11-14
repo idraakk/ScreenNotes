@@ -239,3 +239,14 @@ function renderTopicFilters(notes) {
     if (existing) choices.push({ ...existing, count: 0 });
     else state.topic = defaultValue;
   }
+  const options = [
+    [defaultValue, state.topicView ? 'All labeled captures' : 'All notes', state.topicView ? notes.length - unlabeled : notes.length],
+    ...choices.map(topic => [`topic:${topic.id}`, topic.name, topic.count])
+  ];
+  if (!state.topicView && (unlabeled || state.topic === 'unlabeled')) options.push(['unlabeled', 'Unlabeled', unlabeled]);
+  refs['topic-strip'].hidden = !(state.topicView || choices.length || (!state.demo && topics.length));
+  refs['manage-topics'].hidden = state.demo;
+  refs['topic-filters'].replaceChildren(...options.map(([value, name, count]) => {
+    const button = node('button', { class: 'topic-filter', type: 'button', 'data-topic': value,
+      'aria-pressed': String(state.topic === value) }, name, node('small', {}, String(count)));
+    if (value.startsWith('topic:')) button.style.setProperty('--topic-color', topicPalette.get(value.slice(6)));
