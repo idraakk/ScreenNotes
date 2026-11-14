@@ -661,3 +661,20 @@ function viewerRows() {
 
 function openViewer(id, recall = false, revise = false, restore = false) {
   revisionQueue = revise ? sortNotes(filterNotes(state.demo ? sampleNotes : library, { playlist: state.playlist, video: state.video }), 'timestamp') : null;
+  const route = { [historyKey]: navigationSnapshot(), depth: history.state?.depth || 0 };
+  if (!restore) {
+    history.replaceState(route, '');
+    history.pushState({ ...route, photo: { id, recall, revise } }, '');
+  }
+  openId = id;
+  quizMode = recall;
+  notesOverride = revise ? false : undefined;
+  refs.advance.hidden = !revise;
+  refs.viewer.showModal();
+  if (document.fullscreenEnabled && !document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  }
+  showViewer();
+}
+
+function showRecall(hidden) {
