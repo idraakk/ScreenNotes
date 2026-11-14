@@ -499,3 +499,15 @@ function renderResults(groups, playlists, directory) {
   }
 
   const pending = new WeakMap();
+  const demo = state.demo;
+  const preview = state.layout !== 'study';
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      observer.unobserve(entry.target);
+      const note = pending.get(entry.target);
+      if (!note) continue;
+      loadPicture(entry.target, note, demo, preview);
+    }
+  }, { rootMargin: '400px' });
+  previewObserver = observer;
