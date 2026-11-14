@@ -592,3 +592,17 @@ function makeCard(note) {
   const picture = node('button', { type: 'button', class: 'picture', 'aria-label': `View ${name}` },
     img, node('span', { class: 'stamp' }, `#${note.serial} · ${formatTime(note.time)}`));
   picture.addEventListener('click', () => openViewer(note.id));
+  const favorite = node('button', { class: 'favorite', type: 'button', 'data-note-id': note.id,
+    'aria-label': `Favorite ${name}`, 'aria-pressed': String(note.favorite) }, note.favorite ? '★' : '☆');
+  favorite.addEventListener('click', async () => {
+    favorite.disabled = true;
+    try {
+      if (state.demo) sampleNotes = sampleNotes.map(item => item.id === note.id ? { ...item, favorite: !item.favorite } : item);
+      else await updateNote(note.id, { favorite: !note.favorite });
+      await refresh();
+      ($(`[data-note-id="${CSS.escape(note.id)}"]`) || refs['page-title']).focus({ preventScroll: true });
+    } catch (error) {
+      favorite.disabled = false;
+      flash(error.message);
+    }
+  });
