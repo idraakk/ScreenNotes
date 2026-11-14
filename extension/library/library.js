@@ -399,3 +399,13 @@ function renderLectureCards(tree, playlist) {
       const cover = node('img', { alt: '', decoding: 'async', referrerpolicy: 'no-referrer' });
       const demo = state.demo;
       const back = node('span', { class: 'lecture-back', 'aria-hidden': 'true' });
+      const stack = node('span', { class: 'lecture-stack' }, back, node('span', { class: 'lecture-cover' }, cover));
+      const count = kind === 'playlist' ? noun(entry.videos.length, 'video') : noun(entry.count, 'screenshot');
+      const card = node('button', { class: 'lecture-card', type: 'button', 'data-folder-kind': kind, 'data-source-id': entry.id },
+        stack,
+        node('span', { class: 'lecture-info' },
+          node('span', { class: 'lecture-index' }, `#${entry.number}`),
+          node('span', { class: 'lecture-copy' }, node('strong', {}, entry.title),
+            node('small', {}, kind === 'playlist' ? `${count} · ${noun(entry.count, 'screenshot')}` : [count, entry.position ? 'YouTube position ' + entry.position : ''].filter(Boolean).join(' · '))),
+          node('span', { class: 'lecture-arrow', 'aria-hidden': 'true' }, '›')));
+      card.addEventListener('click', () => kind === 'playlist' ? openLectureFolder(entry.id) : openLectureFolder(scope, entry.id));
