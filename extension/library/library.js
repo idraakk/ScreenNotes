@@ -290,3 +290,13 @@ function render() {
     navButton('Favorites', '☆', favorites, state.favorite, () => selectScope('', true)),
     navButton('Review queue', '◷', reviewCount, state.review, () => selectScope('', false, false, '', true)),
     navButton('Standalone videos', '▷', tree.standalone.length, state.playlist === 'standalone', () => openLectureFolder('standalone')));
+  refs['folders-open'].disabled = state.demo;
+  refs.folders.replaceChildren(...(state.demo ? [] : folders.map((folder, index) => navButton(`#${index + 1} · ${folder.name}`, '□',
+    folderCounts.get(folder.id) || 0, state.folder === folder.id, () => selectScope('', false, false, folder.id)))));
+  refs.playlists.replaceChildren(...tree.playlists.map(entry =>
+    navButton(`#${entry.number} · ${entry.title}`, '≡', entry.videos.length, state.playlist === entry.id, () => openLectureFolder(entry.id))));
+  if (!playlists.size) refs.playlists.append(node('p', { class: 'nav-empty' }, 'Playlists appear after your first capture.'));
+
+  const inScope = filterNotes(data, { playlist: state.playlist, folder: state.folder });
+  const order = positions(inScope);
+  const videos = new Map(inScope.map(note => [note.videoId, note.videoTitle]));
