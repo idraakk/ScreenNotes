@@ -280,3 +280,13 @@ function render() {
   boardNames = new Map([...boardStarts].map(([id, note]) => [id, note.label || `Board from capture #${note.serial}`]));
   if (state.board && !boardNames.has(state.board)) state.board = '';
   if (state.folder && !folders.some(folder => folder.id === state.folder)) state.folder = '';
+  if (state.playlist && state.playlist !== 'standalone' && !playlists.has(state.playlist)) state.playlist = '';
+  refs.collections.replaceChildren(
+    navButton('Lecture folders', '▤', tree.playlists.length + tree.standalone.length, state.lectureFolders && !state.playlist,
+      () => openLectureFolder(), 'lectures'),
+    navButton('All notes', '▦', data.length, !state.lectureFolders && !state.favorite && !state.review && !state.folder && !state.playlist && !state.topicView,
+      () => selectScope(''), 'all'),
+    navButton('Topic labels', '◇', labeled, state.topicView, () => selectScope('', false, true), 'topics'),
+    navButton('Favorites', '☆', favorites, state.favorite, () => selectScope('', true)),
+    navButton('Review queue', '◷', reviewCount, state.review, () => selectScope('', false, false, '', true)),
+    navButton('Standalone videos', '▷', tree.standalone.length, state.playlist === 'standalone', () => openLectureFolder('standalone')));
