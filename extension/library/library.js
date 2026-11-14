@@ -572,3 +572,12 @@ function topicChip(note) {
 }
 
 function selectBoard(note) {
+  if (refs.viewer.open) refs.viewer.close();
+  state.board = note.boardId;
+  applySetting('sort', 'timestamp', false);
+  redraw();
+  refs['page-title'].focus({ preventScroll: true });
+}
+
+function boardChip(note) {
+  if (!note.boardId) return '';
