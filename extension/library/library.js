@@ -372,3 +372,11 @@ function render() {
     groups.get(key).push(note);
   }
   rows = [...groups.values()].flat();
+  const videoCount = new Set(rows.map(note => note.videoId)).size;
+  refs['result-count'].textContent = `${noun(rows.length, 'note')} · ${noun(videoCount, 'video')}`;
+  refs.more.hidden = folderView || rows.length <= state.limit;
+  refs.quiz.hidden = videoFolder || !rows.some(note => note.prompt);
+  renderResults(groups, playlists, folderView ? { tree, activePlaylist } : null);
+}
+
+function renderLectureCards(tree, playlist) {
