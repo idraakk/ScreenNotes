@@ -340,3 +340,15 @@ function render() {
   refs['demo-banner'].hidden = !state.demo;
   refs.revise.hidden = !videoFolder;
   if (videoFolder) refs.demo.hidden = true;
+  const videoNotes = videoFolder ? inScope.filter(note => note.videoId === state.video) : [];
+  const checkedVideo = state.video;
+  const lookup = videoFolder && !state.demo && !videoNotes.some(n => n.chapters?.length)
+    ? chapterLookup(checkedVideo, () => { if (state.video === checkedVideo && !state.demo) render(); }) : null;
+  const chapterRange = renderLectureMap(refs['lecture-map'], videoNotes, state, topic => {
+      selectTopic(topic);
+      refs['lecture-map'].querySelector('select')?.focus({ preventScroll: true });
+    }, start => {
+      state.chapter = start;
+      redraw();
+      refs['lecture-map'].querySelector('.map-row:nth-of-type(2) select')?.focus({ preventScroll: true });
+    }, lookup, () => { retryChapterLookup(checkedVideo); render(); }, topicPalette);
