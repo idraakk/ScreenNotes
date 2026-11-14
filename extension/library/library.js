@@ -471,3 +471,20 @@ function renderResults(groups, playlists, directory) {
     return;
   }
   if (!rows.length) {
+    const filtered = state.query || state.video || state.tag || state.board || (state.topic && state.topic !== 'labeled');
+    const heading = storageError ? 'Could not load the library'
+      : filtered ? 'No matching notes' : state.favorite ? 'No favorites yet'
+        : state.topicView ? 'No labeled captures yet' : 'Nothing captured here yet';
+    const shortcut = refs['frame-key'].textContent;
+    const instructions = shortcut === 'Unassigned' ? 'Press Shift+S on the video page or use the ScreenNotes toolbar button.'
+      : `Press Shift+S on the video page or use Chrome’s ${shortcut} shortcut.`;
+    const description = storageError || (filtered ? 'Try a different search or clear your filters.'
+      : state.favorite ? 'Star a capture to keep it in this collection.'
+        : state.folder ? 'Choose this folder when saving a capture or editing a note.'
+          : state.review ? 'Use Review later on a capture to add it to this queue.'
+        : state.topicView ? 'Add a topic label when saving a capture, or edit a saved note to give it a label.'
+          : `Open a YouTube lecture. ${instructions}`);
+    const actions = node('div', { class: 'empty-actions' });
+    if (!filtered && !state.favorite && !state.topicView && !state.folder && !state.review && !storageError) {
+      actions.append(node('a', { class: 'button primary', href: 'https://www.youtube.com/', target: '_blank', rel: 'noopener' }, 'Open YouTube ↗'));
+      if (!state.demo && !library.length) {
