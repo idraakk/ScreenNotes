@@ -215,3 +215,14 @@ function topicOptions(notes) {
   const labels = new Map();
   for (const note of notes) {
     if (!note.topicId) continue;
+    const entry = labels.get(note.topicId) || { id: note.topicId, name: note.topicName, count: 0 };
+    entry.count++;
+    labels.set(note.topicId, entry);
+  }
+  return [...labels.values()].sort((a, b) => byName(a.name, b.name));
+}
+
+function selectTopic(value) {
+  if (refs.viewer.open) refs.viewer.close();
+  state.topic = value;
+  redraw();
