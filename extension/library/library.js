@@ -535,3 +535,18 @@ function renderResults(groups, playlists, directory) {
 
 async function loadPicture(img, note, demo, preview) {
   try {
+    const source = await (demo ? sampleImage(note) : readImage(note.id, preview));
+    if (!img.isConnected) return;
+    if (!source) throw new Error('The image is missing.');
+    const blob = await markedImage(source, note.marks);
+    if (!img.isConnected) return;
+    const url = URL.createObjectURL(blob);
+    loadUrls.push(url);
+    img.src = url;
+  } catch {
+    if (img.isConnected) img.replaceWith(node('span', { class: 'image-error' }, 'Image unavailable'));
+  }
+}
+
+function tagButtons(note) {
+  return note.tags.map(tag => {
