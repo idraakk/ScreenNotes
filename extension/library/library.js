@@ -563,3 +563,12 @@ function tagButtons(note) {
 
 function topicChip(note) {
   if (!note.topicName) return '';
+  const button = node('button', { class: 'topic-chip', type: 'button',
+    'aria-label': `Filter by topic label ${note.topicName}` }, note.topicName);
+  const color = topicPalette.get(note.topicId);
+  if (color) button.style.setProperty('--topic-color', color);
+  button.addEventListener('click', () => selectTopic(`topic:${note.topicId}`));
+  return button;
+}
+
+function selectBoard(note) {
