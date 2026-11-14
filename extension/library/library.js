@@ -363,3 +363,12 @@ function render() {
 
   const sorted = sortNotes(filterNotes(data, state).filter(note => (!state.board || note.boardId === state.board)
     && (!chapterRange || (note.time >= chapterRange.start && note.time < chapterRange.end))), state.sort);
+  const groups = new Map();
+  for (const note of sorted) {
+    const key = state.group === 'playlist' ? note.playlistId : state.group === 'video' ? note.videoId
+      : state.group === 'topic' ? note.topicId || '' : state.group === 'board' ? note.boardId || ''
+        : state.group === 'folder' ? note.folderId || '' : '';
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(note);
+  }
+  rows = [...groups.values()].flat();
