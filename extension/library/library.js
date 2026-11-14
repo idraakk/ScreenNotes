@@ -75,3 +75,29 @@ const editor = markupEditor({
 });
 
 function node(tag, attributes = {}, ...children) {
+  const element = document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+  element.append(...children);
+  return element;
+}
+
+function flash(message) {
+  clearTimeout(feedbackTimer);
+  refs.feedback.textContent = message;
+  refs.feedback.hidden = false;
+  feedbackTimer = setTimeout(() => { refs.feedback.hidden = true; }, 4300);
+}
+
+function byName(a, b) {
+  return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+}
+
+function title(note) {
+  return note.label || `Capture at ${formatTime(note.time)}`;
+}
+
+function noun(count, singular) {
+  return `${count} ${singular}${count === 1 ? '' : 's'}`;
+}
+
+function positions(notes) {
