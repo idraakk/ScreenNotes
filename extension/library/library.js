@@ -615,3 +615,22 @@ function makeCard(note) {
 }
 
 function viewerError(message = '') {
+  refs['viewer-error'].textContent = message;
+  refs['viewer-error'].hidden = !message;
+}
+
+function clearViewerImage() {
+  leavingFrame?.remove();
+  leavingFrame = undefined;
+  if (viewerUrl) URL.revokeObjectURL(viewerUrl);
+  viewerUrl = undefined;
+  viewerBlob = displayBlob = undefined;
+  frameSize = undefined;
+  for (const animation of refs['full-image'].getAnimations()) animation.cancel();
+  refs['full-image'].removeAttribute('src');
+  refs.download.disabled = true;
+  updateViewerNotes();
+}
+
+function updateViewerNotes() {
+  const figure = refs['frame-canvas'];
