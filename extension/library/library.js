@@ -172,3 +172,25 @@ function selectScope(playlist, favorite = false, topicView = false, folder = '',
 }
 
 function rememberNavigation(before) {
+  const depth = history.state?.depth || 0;
+  const after = navigationSnapshot();
+  history.replaceState({ [historyKey]: before, depth }, '');
+  if (JSON.stringify(before) !== JSON.stringify(after)) {
+    history.pushState({ [historyKey]: after, depth: depth + 1 }, '');
+  }
+}
+
+function navigationSnapshot() {
+  const { layout, size, limit, ...scope } = state;
+  return scope;
+}
+
+function openLectureFolder(playlist = '', video = '') {
+  selectScope(playlist, false, false, '', false, { video });
+  refs['page-title'].focus({ preventScroll: true });
+}
+
+function renderFolderPath(playlist, video) {
+  const path = refs['folder-path'];
+  path.hidden = !state.lectureFolders || !state.playlist;
+  if (path.hidden) return;
