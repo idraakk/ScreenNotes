@@ -711,3 +711,23 @@ async function presentFrame(blob, marks, version, direction = 0) {
     const motion = { duration: 240, easing: 'cubic-bezier(.22,.72,.2,1)' };
     outgoing.animate([{ transform: 'translateX(0)', opacity: 1 },
       { transform: `translateX(${-24 * direction}%)`, opacity: 0 }], motion).finished
+      .catch(() => {}).finally(() => { outgoing.remove(); URL.revokeObjectURL(previous); });
+    for (const animation of frame.getAnimations()) animation.cancel();
+    frame.animate([{ transform: `translateX(${24 * direction}%)`, opacity: 0 },
+      { transform: 'translateX(0)', opacity: 1 }], motion);
+  } else if (previous) URL.revokeObjectURL(previous);
+  viewerBlob = blob;
+  displayBlob = display;
+  viewerUrl = url;
+  frame.src = url;
+  frameSize = { width: decoded.naturalWidth, height: decoded.naturalHeight };
+  updateViewerNotes();
+  refs.download.disabled = false;
+  refs['download-original'].hidden = !marks?.length;
+  refs['mark-start'].disabled = Boolean(activeRevision);
+}
+
+function renderVersions(versions) {
+  refs['version-list'].hidden = versions.length === 0;
+  refs['version-count'].textContent = String(versions.length);
+  refs.versions.replaceChildren(...versions.map((item, index) => {
