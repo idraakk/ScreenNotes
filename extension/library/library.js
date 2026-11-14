@@ -308,3 +308,11 @@ function render() {
   const tags = new Map(inScope.flatMap(note => note.tags.map(tag => [tag.toLowerCase(), tag])));
   state.tag = replaceOptions(refs.tag, 'All tags', [...tags].sort((a, b) => byName(a[1], b[1])), state.tag);
   renderTopicFilters(filterNotes(inScope, { video: state.video, favorite: state.favorite, review: state.review }));
+  const activePlaylist = playlists.get(state.playlist);
+  const activeVideo = (activePlaylist ? activePlaylist.videos : tree.standalone).find(video => video.id === state.video);
+  const folderView = state.lectureFolders && !state.video && !state.query.trim();
+  const videoFolder = Boolean(state.lectureFolders && state.video);
+  refs.main.classList.toggle('video-folder', videoFolder);
+  refs['filter-toggle'].hidden = !videoFolder;
+  refs['gallery-controls'].hidden = videoFolder && refs['filter-toggle'].getAttribute('aria-expanded') !== 'true';
+  refs.toolbar.hidden = folderView;
