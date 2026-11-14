@@ -649,3 +649,15 @@ function updateViewerNotes() {
 }
 
 function toggleViewerNotes() {
+  if (refs['viewer-notes'].disabled) return;
+  notesOverride = refs['viewer-details'].hidden;
+  updateViewerNotes();
+}
+
+function viewerRows() {
+  if (revisionQueue) return revisionQueue;
+  return quizMode ? rows.filter(note => note.prompt) : rows;
+}
+
+function openViewer(id, recall = false, revise = false, restore = false) {
+  revisionQueue = revise ? sortNotes(filterNotes(state.demo ? sampleNotes : library, { playlist: state.playlist, video: state.video }), 'timestamp') : null;
