@@ -606,3 +606,12 @@ function makeCard(note) {
       flash(error.message);
     }
   });
+  const content = node('div', { class: 'card-content' }, node('h3', {}, name),
+    topicChip(note),
+    note.body ? node('p', { class: 'card-body' }, note.body) : '',
+    node('div', { class: 'tags' }, boardChip(note), note.review ? node('span', { class: 'tag' }, 'To review') : '',
+      ...tagButtons(note)));
+  return { card: node('article', { class: 'card' }, picture, favorite, content), img };
+}
+
+function viewerError(message = '') {
