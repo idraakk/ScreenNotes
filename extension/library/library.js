@@ -261,3 +261,11 @@ function redraw() {
 }
 
 function render() {
+  const data = state.demo ? sampleNotes : library;
+  topicPalette = topicColors(state.demo ? data.map(note => note.topicId) : topics.map(topic => topic.id));
+  const tree = lectureFolders(data);
+  const playlists = new Map(tree.playlists.map(item => [item.id, item]));
+  let favorites = 0;
+  let labeled = 0;
+  let reviewCount = 0;
+  const boardStarts = new Map();
