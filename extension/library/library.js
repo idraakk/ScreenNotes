@@ -250,3 +250,14 @@ function renderTopicFilters(notes) {
     const button = node('button', { class: 'topic-filter', type: 'button', 'data-topic': value,
       'aria-pressed': String(state.topic === value) }, name, node('small', {}, String(count)));
     if (value.startsWith('topic:')) button.style.setProperty('--topic-color', topicPalette.get(value.slice(6)));
+    button.addEventListener('click', () => selectTopic(value));
+    return button;
+  }));
+}
+
+function redraw() {
+  state.limit = pageSize;
+  render();
+}
+
+function render() {
