@@ -454,3 +454,20 @@ function loadLectureStack(entry, kind, demo, front, back) {
     if (result.cover && (result.cover !== videoUrl || !front.getAttribute('src'))) showFront(result.cover);
     const onCover = /\/vi(?:_webp)?\/([\w-]{11})\//.exec(result.cover)?.[1];
     const frontId = onCover || (!result.cover ? entry.cover.videoId : '');
+    const stackIds = [...new Set([...result.videos, ...entry.videos.map(video => video.id)])]
+      .filter(id => id !== frontId);
+    showBack(stackIds.map(id => ({ url: videoCover(id) })));
+  });
+}
+
+function renderResults(groups, playlists, directory) {
+  previewObserver?.disconnect();
+  for (const url of loadUrls) URL.revokeObjectURL(url);
+  loadUrls = [];
+  refs.results.replaceChildren();
+  refs.results.setAttribute('aria-busy', 'false');
+  if (directory && rows.length) {
+    renderLectureCards(directory.tree, directory.activePlaylist);
+    return;
+  }
+  if (!rows.length) {
