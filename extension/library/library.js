@@ -114,3 +114,16 @@ function navButton(label, icon, count, active, action, key = '') {
   const name = key || ({ '☆': 'favorites', '◷': 'review', '▷': 'video' }[icon] || 'lectures');
   use.setAttribute('href', '../assets/symbols.svg#' + name);
   symbol.append(use);
+  const button = node('button', { class: 'nav-item', type: 'button', 'aria-current': String(active), 'data-collection': key },
+    node('span', { class: 'nav-icon', 'aria-hidden': 'true' }, symbol),
+    node('span', { class: 'nav-title' }, label),
+    node('span', { class: 'count', 'aria-hidden': 'true' }, String(count)));
+  button.addEventListener('click', () => { action(); refs['page-title'].focus({ preventScroll: true }); });
+  return button;
+}
+
+document.addEventListener('click', event => {
+  if (!refs.directory.contains(event.target)) refs.directory.open = false;
+});
+refs.directory.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
