@@ -352,3 +352,14 @@ function render() {
       redraw();
       refs['lecture-map'].querySelector('.map-row:nth-of-type(2) select')?.focus({ preventScroll: true });
     }, lookup, () => { retryChapterLookup(checkedVideo); render(); }, topicPalette);
+  refs.reset.hidden = !(chapterRange || (state.video && !state.lectureFolders) || state.tag || state.query || state.board || (state.topic && state.topic !== 'labeled'));
+  refs.sort.value = state.sort;
+  refs.group.value = state.group;
+  refs.size.value = state.size;
+  refs['size-wrap'].hidden = state.layout !== 'grid';
+  for (const button of $$('[data-layout]')) {
+    if (button.tagName === 'BUTTON') button.setAttribute('aria-pressed', String(button.dataset.layout === state.layout));
+  }
+
+  const sorted = sortNotes(filterNotes(data, state).filter(note => (!state.board || note.boardId === state.board)
+    && (!chapterRange || (note.time >= chapterRange.start && note.time < chapterRange.end))), state.sort);
