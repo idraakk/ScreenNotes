@@ -634,3 +634,18 @@ function clearViewerImage() {
 
 function updateViewerNotes() {
   const figure = refs['frame-canvas'];
+  const fit = frameSize && fittedFrame(figure.clientWidth, figure.clientHeight, frameSize.width, frameSize.height);
+  const { area, size } = notesPlacement(fit);
+  const controlsLocked = recallHidden || !refs['mark-tools'].hidden;
+  const visible = !controlsLocked && (notesOverride ?? (area !== 'overlay'));
+  const toggle = refs['viewer-notes'];
+  if (!visible && refs['viewer-details'].contains(document.activeElement) && !controlsLocked) toggle.focus();
+  refs['viewer-details'].hidden = !visible;
+  refs.viewer.dataset.detailsArea = visible ? area : 'none';
+  refs.viewer.style.setProperty('--details-space', `${size}px`);
+  toggle.disabled = controlsLocked;
+  toggle.setAttribute('aria-expanded', String(visible));
+  refs['viewer-notes-label'].textContent = visible ? 'Hide notes' : 'Notes & tools';
+}
+
+function toggleViewerNotes() {
