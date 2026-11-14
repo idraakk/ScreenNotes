@@ -316,3 +316,13 @@ function render() {
   refs['filter-toggle'].hidden = !videoFolder;
   refs['gallery-controls'].hidden = videoFolder && refs['filter-toggle'].getAttribute('aria-expanded') !== 'true';
   refs.toolbar.hidden = folderView;
+  if (folderView) refs['topic-strip'].hidden = true;
+  renderFolderPath(activePlaylist, activeVideo);
+
+  const scopeTitle = state.lectureFolders ? activeVideo?.title || activePlaylist?.title
+    || (state.playlist === 'standalone' ? 'Standalone videos' : 'Lecture folders')
+    : state.folder ? folders.find(folder => folder.id === state.folder)?.name
+    : state.review ? 'Review queue' : state.topicView ? 'Topic labels' : state.favorite ? 'Favorites' : state.playlist === 'standalone' ? 'Standalone videos'
+    : playlists.get(state.playlist)?.title || 'All notes';
+  refs['page-title'].textContent = scopeTitle;
+  refs.breadcrumb.textContent = activeVideo && state.lectureFolders ? 'LECTURE' : state.folder ? 'FOLDER' : byPlaylistOrder ? 'PLAYLIST' : 'YOUR LIBRARY';
