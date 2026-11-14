@@ -326,3 +326,17 @@ function render() {
     : playlists.get(state.playlist)?.title || 'All notes';
   refs['page-title'].textContent = scopeTitle;
   refs.breadcrumb.textContent = activeVideo && state.lectureFolders ? 'LECTURE' : state.folder ? 'FOLDER' : byPlaylistOrder ? 'PLAYLIST' : 'YOUR LIBRARY';
+  refs.description.textContent = state.board ? `Board series · ${boardNames.get(state.board)}`
+    : activeVideo && state.lectureFolders ? `Video #${activeVideo.number} · Saved in this folder`
+    : folderView ? (activePlaylist ? 'Open a video folder to see its numbered screenshots.'
+      : 'Open a playlist or video to see its screenshots.')
+    : state.folder ? 'Captures you moved into this folder.' : state.review ? 'Revisit the captures you set aside for practice.'
+    : state.topicView ? 'Review captures by the topic labels you assigned.'
+    : byPlaylistOrder ? 'Review saved frames across the lectures in this playlist.'
+    : state.favorite ? 'Keep the frames you want to revisit close at hand.'
+      : state.playlist ? 'Review your notes from videos watched outside a playlist.'
+        : 'Revisit the moments you saved from YouTube.';
+  refs.demo.hidden = state.demo || !library.length;
+  refs['demo-banner'].hidden = !state.demo;
+  refs.revise.hidden = !videoFolder;
+  if (videoFolder) refs.demo.hidden = true;
