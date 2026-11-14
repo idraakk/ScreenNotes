@@ -140,3 +140,19 @@ function replaceOptions(select, first, options, value) {
 }
 
 function selectScope(playlist, favorite = false, topicView = false, folder = '', review = false, lecture = null) {
+  const before = navigationSnapshot();
+  if (state.topicView || state.lectureFolders) {
+    applySetting('group', settings.group, false);
+    applySetting('sort', settings.sort, false);
+  }
+  refs.directory.open = false;
+  state.chapter = null;
+  state.playlist = playlist;
+  state.lectureFolders = lecture !== null;
+  state.favorite = favorite;
+  state.review = review;
+  state.folder = folder;
+  state.board = '';
+  state.video = lecture?.video || '';
+  state.tag = '';
+  state.topicView = topicView;
