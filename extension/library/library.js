@@ -694,3 +694,20 @@ async function presentFrame(blob, marks, version, direction = 0) {
   const display = await markedImage(blob, marks);
   if (version !== viewerVersion || !refs.viewer.open) return;
   const url = URL.createObjectURL(display);
+  const decoded = new Image();
+  decoded.src = url;
+  try { await decoded.decode(); }
+  catch (error) { URL.revokeObjectURL(url); throw error; }
+  if (version !== viewerVersion || !refs.viewer.open) { URL.revokeObjectURL(url); return; }
+  const frame = refs['full-image'];
+  const previous = viewerUrl;
+  const moving = previous && direction && !recallHidden
+    && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  leavingFrame?.remove();
+  if (moving) {
+    const outgoing = node('img', { class: 'sliding-out', src: previous, alt: '', 'aria-hidden': 'true' });
+    leavingFrame = outgoing;
+    frame.before(outgoing);
+    const motion = { duration: 240, easing: 'cubic-bezier(.22,.72,.2,1)' };
+    outgoing.animate([{ transform: 'translateX(0)', opacity: 1 },
+      { transform: `translateX(${-24 * direction}%)`, opacity: 0 }], motion).finished
