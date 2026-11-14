@@ -419,3 +419,18 @@ function renderLectureCards(tree, playlist) {
 
 function loadLectureStack(entry, kind, demo, front, back) {
   const videoUrl = videoCover(entry.cover.videoId);
+  function showFront(url) {
+    if (demo || !url) {
+      loadPicture(front, entry.cover, demo, true);
+      return;
+    }
+    front.onerror = () => {
+      if (!front.isConnected) return;
+      if (videoUrl && url !== videoUrl) showFront(videoUrl);
+      else {
+        front.onerror = null;
+        loadPicture(front, entry.cover, false, true);
+      }
+    };
+    front.src = url;
+  }
