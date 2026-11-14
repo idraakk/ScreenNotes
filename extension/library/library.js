@@ -194,3 +194,13 @@ function renderFolderPath(playlist, video) {
   const path = refs['folder-path'];
   path.hidden = !state.lectureFolders || !state.playlist;
   if (path.hidden) return;
+  function crumb(label, callback) {
+    const button = node('button', { type: 'button', class: 'quiet' }, label);
+    button.addEventListener('click', callback);
+    return button;
+  }
+  const back = crumb('← Back', () => {
+    if (history.state?.depth > 0) history.back();
+    else openLectureFolder(video ? state.playlist : '');
+  });
+  back.id = 'folder-back';
