@@ -380,3 +380,22 @@ function render() {
 }
 
 function renderLectureCards(tree, playlist) {
+  const groups = playlist ? [['Videos', playlist.videos, 'video', playlist.id]]
+    : state.playlist === 'standalone' ? [['Videos', tree.standalone, 'video', 'standalone']]
+      : [['Playlists', tree.playlists, 'playlist', ''], ['Standalone videos', tree.standalone, 'video', 'standalone']];
+  const loads = new WeakMap();
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      observer.unobserve(entry.target);
+      loads.get(entry.target)?.();
+    }
+  }, { rootMargin: '250px' });
+  previewObserver = observer;
+  for (const [title, entries, kind, scope] of groups) {
+    if (!entries.length) continue;
+    const grid = node('div', { class: 'lecture-grid' });
+    for (const entry of entries) {
+      const cover = node('img', { alt: '', decoding: 'async', referrerpolicy: 'no-referrer' });
+      const demo = state.demo;
+      const back = node('span', { class: 'lecture-back', 'aria-hidden': 'true' });
