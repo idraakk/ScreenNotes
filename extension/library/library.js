@@ -300,3 +300,11 @@ function render() {
   const inScope = filterNotes(data, { playlist: state.playlist, folder: state.folder });
   const order = positions(inScope);
   const videos = new Map(inScope.map(note => [note.videoId, note.videoTitle]));
+  const byPlaylistOrder = state.playlist && state.playlist !== 'standalone';
+  const videoOptions = [...videos].sort(([a, aTitle], [b, bTitle]) =>
+    (byPlaylistOrder ? (order.get(a) ?? Infinity) - (order.get(b) ?? Infinity) : 0) || byName(aTitle, bTitle))
+    .map(([id, name]) => [id, byPlaylistOrder && order.has(id) ? `#${order.get(id)} · ${name}` : name]);
+  state.video = replaceOptions(refs.video, 'All videos', videoOptions, state.video);
+  const tags = new Map(inScope.flatMap(note => note.tags.map(tag => [tag.toLowerCase(), tag])));
+  state.tag = replaceOptions(refs.tag, 'All tags', [...tags].sort((a, b) => byName(a[1], b[1])), state.tag);
+  renderTopicFilters(filterNotes(inScope, { video: state.video, favorite: state.favorite, review: state.review }));
