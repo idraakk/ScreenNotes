@@ -678,3 +678,19 @@ function openViewer(id, recall = false, revise = false, restore = false) {
 }
 
 function showRecall(hidden) {
+  const note = viewerRows().find(item => item.id === openId);
+  recallHidden = hidden && Boolean(note?.prompt);
+  refs.viewer.classList.toggle('recalling', recallHidden);
+  refs['recall-card'].hidden = !recallHidden;
+  refs['recall-question'].textContent = note?.prompt || '';
+  updateViewerNotes();
+  if (revisionQueue) {
+    refs.advance.textContent = (recallHidden ? 'Reveal frame' : openId === revisionQueue.at(-1)?.id ? 'Finish revision' : 'Next capture') + '  ↵';
+    refs.advance.focus({ preventScroll: true });
+  } else if (recallHidden) refs.reveal.focus();
+}
+
+async function presentFrame(blob, marks, version, direction = 0) {
+  const display = await markedImage(blob, marks);
+  if (version !== viewerVersion || !refs.viewer.open) return;
+  const url = URL.createObjectURL(display);
