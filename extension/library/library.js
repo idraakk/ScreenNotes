@@ -434,3 +434,14 @@ function loadLectureStack(entry, kind, demo, front, back) {
     };
     front.src = url;
   }
+  function showBack(layers) {
+    back.replaceChildren();
+    for (const [index, layer] of layers.slice(0, 2).entries()) {
+      const img = node('img', { alt: '', class: 'lecture-layer', 'data-layer': String(index + 1),
+        decoding: 'async', referrerpolicy: 'no-referrer' });
+      back.append(img);
+      if (layer.url) img.src = layer.url;
+      else loadPicture(img, layer.note, demo, true);
+    }
+  }
+  const related = kind === 'playlist' ? entry.videos.filter(video => video.id !== entry.cover.videoId)
