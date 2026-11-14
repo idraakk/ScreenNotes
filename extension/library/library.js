@@ -204,3 +204,14 @@ function renderFolderPath(playlist, video) {
     else openLectureFolder(video ? state.playlist : '');
   });
   back.id = 'folder-back';
+  path.replaceChildren(back, crumb('Lecture folders', () => openLectureFolder()), node('span', { 'aria-hidden': 'true' }, '›'));
+  if (video && playlist) {
+    path.append(crumb(playlist.title, () => openLectureFolder(playlist.id)), node('span', { 'aria-hidden': 'true' }, '›'));
+  }
+  path.append(node('span', { 'aria-current': 'page' }, video?.title || playlist?.title || 'Standalone videos'));
+}
+
+function topicOptions(notes) {
+  const labels = new Map();
+  for (const note of notes) {
+    if (!note.topicId) continue;
