@@ -156,3 +156,19 @@ function selectScope(playlist, favorite = false, topicView = false, folder = '',
   state.video = lecture?.video || '';
   state.tag = '';
   state.topicView = topicView;
+  state.topic = topicView ? 'labeled' : '';
+  if (lecture) state.query = refs.search.value = '';
+  if (topicView) {
+    applySetting('group', 'topic', false);
+    applySetting('sort', 'topic', false);
+  }
+  if (playlist && playlist !== 'standalone') applySetting('sort', 'playlist', false);
+  if (state.video) {
+    applySetting('sort', 'timestamp', false);
+    applySetting('group', 'none', false);
+  }
+  rememberNavigation(before);
+  redraw();
+}
+
+function rememberNavigation(before) {
