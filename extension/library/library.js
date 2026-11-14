@@ -445,3 +445,12 @@ function loadLectureStack(entry, kind, demo, front, back) {
     }
   }
   const related = kind === 'playlist' ? entry.videos.filter(video => video.id !== entry.cover.videoId)
+    .map(video => demo ? { note: video.cover } : { url: videoCover(video.id) }) : entry.previews.map(note => ({ note }));
+  showFront(videoUrl);
+  showBack(related);
+  if (kind !== 'playlist' || demo) return;
+  playlistCover(entry.id).then(result => {
+    if (!result || !front.isConnected) return;
+    if (result.cover && (result.cover !== videoUrl || !front.getAttribute('src'))) showFront(result.cover);
+    const onCover = /\/vi(?:_webp)?\/([\w-]{11})\//.exec(result.cover)?.[1];
+    const frontId = onCover || (!result.cover ? entry.cover.videoId : '');
