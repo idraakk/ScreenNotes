@@ -101,3 +101,16 @@ function noun(count, singular) {
 }
 
 function positions(notes) {
+  const result = new Map();
+  for (const note of notes) {
+    if (note.playlistIndex) result.set(note.videoId, Math.min(note.playlistIndex, result.get(note.videoId) ?? Infinity));
+  }
+  return result;
+}
+
+function navButton(label, icon, count, active, action, key = '') {
+  const symbol = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const use = document.createElementNS(symbol.namespaceURI, 'use');
+  const name = key || ({ '☆': 'favorites', '◷': 'review', '▷': 'video' }[icon] || 'lectures');
+  use.setAttribute('href', '../assets/symbols.svg#' + name);
+  symbol.append(use);
