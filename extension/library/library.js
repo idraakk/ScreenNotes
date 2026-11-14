@@ -409,3 +409,13 @@ function renderLectureCards(tree, playlist) {
             node('small', {}, kind === 'playlist' ? `${count} · ${noun(entry.count, 'screenshot')}` : [count, entry.position ? 'YouTube position ' + entry.position : ''].filter(Boolean).join(' · '))),
           node('span', { class: 'lecture-arrow', 'aria-hidden': 'true' }, '›')));
       card.addEventListener('click', () => kind === 'playlist' ? openLectureFolder(entry.id) : openLectureFolder(scope, entry.id));
+      grid.append(card);
+      loads.set(card, () => loadLectureStack(entry, kind, demo, cover, back));
+      observer.observe(card);
+    }
+    refs.results.append(node('section', { class: 'lecture-section' }, node('h2', {}, title), grid));
+  }
+}
+
+function loadLectureStack(entry, kind, demo, front, back) {
+  const videoUrl = videoCover(entry.cover.videoId);
