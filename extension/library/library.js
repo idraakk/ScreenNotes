@@ -269,3 +269,14 @@ function render() {
   let labeled = 0;
   let reviewCount = 0;
   const boardStarts = new Map();
+  const folderCounts = new Map();
+  for (const note of sortNotes(data, 'oldest')) {
+    if (note.favorite) favorites++;
+    if (note.review) reviewCount++;
+    if (note.boardId && !boardStarts.has(note.boardId)) boardStarts.set(note.boardId, note);
+    if (note.folderId) folderCounts.set(note.folderId, (folderCounts.get(note.folderId) || 0) + 1);
+    if (note.topicId) labeled++;
+  }
+  boardNames = new Map([...boardStarts].map(([id, note]) => [id, note.label || `Board from capture #${note.serial}`]));
+  if (state.board && !boardNames.has(state.board)) state.board = '';
+  if (state.folder && !folders.some(folder => folder.id === state.folder)) state.folder = '';
