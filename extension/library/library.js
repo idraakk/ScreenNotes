@@ -731,3 +731,23 @@ function renderVersions(versions) {
   refs['version-list'].hidden = versions.length === 0;
   refs['version-count'].textContent = String(versions.length);
   refs.versions.replaceChildren(...versions.map((item, index) => {
+    const button = node('button', { type: 'button' }, `Earlier frame ${index + 1} · ${formatTime(item.time)}`);
+    button.addEventListener('click', async () => {
+      if (viewerBusy || !refs['mark-tools'].hidden) return;
+      activeRevision = item;
+      showRecall(false);
+      refs['version-label'].textContent = `Earlier frame · ${formatTime(item.time)}`;
+      refs['version-actions'].hidden = false;
+      refs['mark-start'].disabled = true;
+      refs.download.disabled = true;
+      try { await presentFrame(item.image, item.marks, ++viewerVersion); }
+      catch (error) { viewerError(error.message); }
+    });
+    return button;
+  }));
+}
+
+async function showViewer(direction = 0) {
+  const version = ++viewerVersion;
+  const scope = viewerRows();
+  const index = scope.findIndex(note => note.id === openId);
