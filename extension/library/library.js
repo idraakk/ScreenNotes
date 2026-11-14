@@ -127,3 +127,16 @@ document.addEventListener('click', event => {
 });
 refs.directory.addEventListener('keydown', event => {
   if (event.key === 'Escape') {
+    refs.directory.open = false;
+    refs.directory.querySelector('summary').focus();
+  }
+});
+
+function replaceOptions(select, first, options, value) {
+  select.replaceChildren(node('option', { value: '' }, first),
+    ...options.map(([id, name]) => node('option', { value: id }, name)));
+  select.value = value;
+  return select.value;
+}
+
+function selectScope(playlist, favorite = false, topicView = false, folder = '', review = false, lecture = null) {
