@@ -581,3 +581,14 @@ function selectBoard(note) {
 
 function boardChip(note) {
   if (!note.boardId) return '';
+  const button = node('button', { class: 'tag', type: 'button' }, 'Board series');
+  button.addEventListener('click', () => selectBoard(note));
+  return button;
+}
+
+function makeCard(note) {
+  const name = title(note);
+  const img = node('img', { alt: '', decoding: 'async' });
+  const picture = node('button', { type: 'button', class: 'picture', 'aria-label': `View ${name}` },
+    img, node('span', { class: 'stamp' }, `#${note.serial} · ${formatTime(note.time)}`));
+  picture.addEventListener('click', () => openViewer(note.id));
