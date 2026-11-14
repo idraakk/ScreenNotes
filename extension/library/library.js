@@ -511,3 +511,16 @@ function renderResults(groups, playlists, directory) {
     }
   }, { rootMargin: '400px' });
   previewObserver = observer;
+  let remaining = state.limit;
+  for (const [key, notes] of groups) {
+    if (remaining <= 0) break;
+    const grid = node('div', { class: 'note-grid', 'data-layout': state.layout, 'data-size': state.size });
+    for (const note of notes.slice(0, remaining)) {
+      const { card, img } = makeCard(note);
+      grid.append(card);
+      pending.set(img, note);
+      observer.observe(img);
+    }
+    remaining -= notes.length;
+    if (state.group === 'none') refs.results.append(grid);
+    else {
