@@ -788,3 +788,15 @@ async function showViewer(direction = 0) {
       state.demo ? sampleImage(note) : readImage(note.id),
       state.demo ? [] : readRevisions(note.id)
     ]);
+    if (version !== viewerVersion || !refs.viewer.open) return;
+    if (!blob) throw new Error('The saved image is unavailable.');
+    renderVersions(versions);
+    await presentFrame(blob, note.marks, version, direction);
+  } catch (error) {
+    if (version === viewerVersion) viewerError(error.message);
+  }
+}
+
+function stepViewer(delta) {
+  if (viewerBusy || !refs.edit.hidden || !refs.delete.hidden || !refs['mark-tools'].hidden) return;
+  const scope = viewerRows();
