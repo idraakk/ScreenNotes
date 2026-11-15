@@ -837,3 +837,16 @@ async function editViewer(action, successMessage, control) {
     viewerError(error.message);
   } finally {
     viewerBusy = false;
+    submit.disabled = false;
+  }
+}
+
+function applySetting(key, value, persist = true) {
+  state[key] = value;
+  if (persist) {
+    settings[key] = value;
+    try { localStorage.setItem(preferenceKey, JSON.stringify(settings)); } catch { /* Keep settings for this tab. */ }
+  }
+}
+
+function setDemo(value) {
