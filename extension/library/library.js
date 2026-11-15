@@ -825,3 +825,15 @@ async function editViewer(action, successMessage, control) {
   viewerError();
   const id = openId;
   const form = refs.edit.hidden ? refs.delete : refs.edit;
+  const submit = control || form.querySelector('[type="submit"]');
+  submit.disabled = true;
+  try {
+    await action(id);
+    await refresh();
+    await showViewer();
+    flash(successMessage);
+    chrome.runtime.sendMessage({ type: 'library-updated' }).catch(() => {});
+  } catch (error) {
+    viewerError(error.message);
+  } finally {
+    viewerBusy = false;
