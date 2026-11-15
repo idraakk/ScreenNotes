@@ -812,3 +812,16 @@ function stepViewer(delta) {
 
 function download(blob, filename) {
   const url = URL.createObjectURL(blob);
+  const link = node('a', { href: url, download: filename });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+async function editViewer(action, successMessage, control) {
+  if (viewerBusy) return;
+  viewerBusy = true;
+  viewerError();
+  const id = openId;
+  const form = refs.edit.hidden ? refs.delete : refs.edit;
