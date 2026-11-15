@@ -751,3 +751,14 @@ async function showViewer(direction = 0) {
   const version = ++viewerVersion;
   const scope = viewerRows();
   const index = scope.findIndex(note => note.id === openId);
+  const note = scope[index];
+  if (!note) { refs.viewer.close(); return; }
+  if (history.state?.photo) history.replaceState({ ...history.state, photo: { ...history.state.photo, id: openId } }, '');
+  if (!direction || quizMode || revisionQueue) clearViewerImage();
+  editor.reset();
+  refs.viewer.classList.remove('marking');
+  refs['mark-tools'].hidden = true;
+  updateViewerNotes();
+  refs['mark-start'].disabled = refs.download.disabled = true;
+  activeRevision = undefined;
+  refs['version-list'].hidden = refs['version-actions'].hidden = true;
