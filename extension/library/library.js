@@ -800,3 +800,15 @@ async function showViewer(direction = 0) {
 function stepViewer(delta) {
   if (viewerBusy || !refs.edit.hidden || !refs.delete.hidden || !refs['mark-tools'].hidden) return;
   const scope = viewerRows();
+  const index = scope.findIndex(note => note.id === openId);
+  const next = scope[index + delta];
+  if (next) {
+    if (index + delta === 0 && document.activeElement === refs.previous) refs.next.focus();
+    if (index + delta === scope.length - 1 && document.activeElement === refs.next) refs.previous.focus();
+    openId = next.id;
+    showViewer(delta);
+  }
+}
+
+function download(blob, filename) {
+  const url = URL.createObjectURL(blob);
