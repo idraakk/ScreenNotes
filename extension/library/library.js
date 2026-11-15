@@ -762,3 +762,16 @@ async function showViewer(direction = 0) {
   refs['mark-start'].disabled = refs.download.disabled = true;
   activeRevision = undefined;
   refs['version-list'].hidden = refs['version-actions'].hidden = true;
+  refs['version-list'].open = false;
+  viewerError();
+  refs.edit.hidden = refs.delete.hidden = true;
+  refs['viewer-count'].textContent = `${index + 1} / ${scope.length}`;
+  refs['viewer-title'].textContent = title(note);
+  refs['viewer-source'].textContent = [`#${note.serial}`, note.videoTitle, formatTime(note.time),
+    note.playlistTitle, note.folderName].filter(Boolean).join(' · ');
+  refs['viewer-body'].textContent = note.body;
+  refs['viewer-note'].hidden = !note.body;
+  refs['viewer-topic'].replaceChildren(topicChip(note));
+  refs['viewer-board'].hidden = !note.boardId;
+  refs['viewer-board'].replaceChildren(boardChip(note));
+  refs['viewer-tags'].replaceChildren(...tagButtons(note));
