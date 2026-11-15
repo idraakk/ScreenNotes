@@ -850,3 +850,20 @@ function applySetting(key, value, persist = true) {
 }
 
 function setDemo(value) {
+  const before = navigationSnapshot();
+  Object.assign(state, { demo: value, query: '', playlist: '', video: '', tag: '', topic: '', topicView: false,
+    favorite: false, review: false, folder: '', board: '', lectureFolders: true, sort: settings.sort, group: settings.group });
+  refs.search.value = '';
+  rememberNavigation(before);
+  redraw();
+  refs['page-title'].focus({ preventScroll: true });
+}
+
+async function refresh() {
+  const version = ++refreshVersion;
+  try {
+    const data = await listLibrary();
+    if (version !== refreshVersion) return;
+    topics = data.topics.sort((a, b) => byName(a.name, b.name));
+    folders = data.folders.sort((a, b) => byName(a.name, b.name));
+    const names = new Map(topics.map(topic => [topic.id, topic.name]));
