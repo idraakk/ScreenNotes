@@ -775,3 +775,16 @@ async function showViewer(direction = 0) {
   refs['viewer-board'].hidden = !note.boardId;
   refs['viewer-board'].replaceChildren(boardChip(note));
   refs['viewer-tags'].replaceChildren(...tagButtons(note));
+  refs.previous.disabled = index === 0;
+  refs.next.disabled = index === scope.length - 1;
+  refs.watch.hidden = refs['edit-start'].hidden = refs['delete-start'].hidden = state.demo;
+  refs['mark-start'].hidden = refs['review-toggle'].hidden = state.demo;
+  refs['review-toggle'].textContent = note.review ? 'Mark reviewed' : 'Review later';
+  refs['recall-toggle'].hidden = !note.prompt;
+  if (!state.demo) refs.watch.href = watchUrl(note);
+  showRecall(quizMode || Boolean(revisionQueue));
+  try {
+    const [blob, versions] = await Promise.all([
+      state.demo ? sampleImage(note) : readImage(note.id),
+      state.demo ? [] : readRevisions(note.id)
+    ]);
