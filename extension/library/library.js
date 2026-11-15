@@ -867,3 +867,16 @@ async function refresh() {
     topics = data.topics.sort((a, b) => byName(a.name, b.name));
     folders = data.folders.sort((a, b) => byName(a.name, b.name));
     const names = new Map(topics.map(topic => [topic.id, topic.name]));
+    const folderNames = new Map(folders.map(folder => [folder.id, folder.name]));
+    library = data.notes.map(note => ({ ...note, topicName: names.get(note.topicId) || '',
+      folderName: folderNames.get(note.folderId) || '' }));
+    refs['edit-topics'].replaceChildren(...topics.map(topic => node('option', { value: topic.name })));
+    refs['edit-folders'].replaceChildren(...folders.map(folder => node('option', { value: folder.name })));
+    storageError = '';
+  } catch (error) {
+    if (version !== refreshVersion) return;
+    storageError = error.message || 'Try reopening the library.';
+    flash(storageError);
+  }
+  const restorePhoto = !libraryReady && history.state?.photo;
+  if (revisionQueue && !state.demo) {
