@@ -947,3 +947,13 @@ async function backup() {
   }
   const entries = [];
   for (const note of snapshot.notes) {
+    const image = images.get(note.id);
+    if (!image) continue;
+    const versions = [];
+    for (const version of histories.get(note.id) || []) {
+      versions.push({ time: version.time, kind: version.kind, marks: version.marks, updatedAt: version.updatedAt,
+        image: await asDataUrl(version.image) });
+    }
+    entries.push({ note, image: await asDataUrl(image), versions });
+  }
+  if (!entries.length && !snapshot.topics.length && !snapshot.folders.length) return 'There are no saved notes, labels, or folders to back up.';
