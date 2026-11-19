@@ -987,3 +987,14 @@ async function restore(file) {
     if (seen.has(note.id)) throw new Error('The backup contains duplicate note IDs.');
     seen.add(note.id);
     const image = imageBlob(item.image);
+    const versions = [];
+    for (const previous of data.version === 3 && Array.isArray(item.versions) ? item.versions : []) {
+      if (!previous || !Number.isFinite(previous.time) || previous.time < 0 || !Number.isFinite(previous.updatedAt)) {
+        throw new Error('The backup contains an invalid frame history.');
+      }
+      const blob = imageBlob(previous.image);
+      versions.push({ time: previous.time, updatedAt: previous.updatedAt, kind: previous.kind === 'snip' ? 'snip' : 'frame',
+        marks: normalizeMarks(previous.marks), image: blob, preview: await makePreview(blob) });
+    }
+    entries.push({ note, image, preview: await makePreview(image), versions });
+  }
