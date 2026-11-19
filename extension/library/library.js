@@ -911,3 +911,16 @@ function renderTopicManager() {
 
 function renderFolderManager() {
   refs['folder-list'].replaceChildren(...folders.map(folder => {
+    const button = node('button', { type: 'button', 'data-remove-folder': folder.id,
+      'aria-label': `Remove folder ${folder.name}` }, 'Remove');
+    button.addEventListener('click', () => {
+      pendingFolder = folder;
+      refs['folder-removal'].textContent = `Remove “${folder.name}”? Its screenshots will remain in your library.`;
+      refs['remove-folder'].hidden = false;
+      refs['folder-cancel'].focus();
+    });
+    return node('div', { class: 'manage-row' }, node('p', {}, folder.name), button);
+  }));
+}
+
+async function transfer(job) {
