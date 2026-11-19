@@ -957,3 +957,12 @@ async function backup() {
     entries.push({ note, image: await asDataUrl(image), versions });
   }
   if (!entries.length && !snapshot.topics.length && !snapshot.folders.length) return 'There are no saved notes, labels, or folders to back up.';
+  const data = { format: BACKUP_FORMAT, version: 3, exportedAt: new Date().toISOString(), entries,
+    topics: snapshot.topics.map(topic => topic.name), lastTopicId: snapshot.lastTopicId,
+    folders: snapshot.folders.map(folder => folder.name) };
+  download(new Blob([JSON.stringify(data)], { type: 'application/json' }),
+    `screennotes-${new Date().toISOString().slice(0, 10)}.json`);
+  return `Backup downloaded with ${noun(entries.length, 'note')}.`;
+}
+
+async function restore(file) {
