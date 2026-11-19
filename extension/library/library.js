@@ -893,3 +893,21 @@ async function refresh() {
 }
 
 function renderTopicManager() {
+  const counts = new Map(topicOptions(library).map(topic => [topic.id, topic.count]));
+  refs['manage-list'].replaceChildren(...topics.map(topic => {
+    const button = node('button', { type: 'button', 'data-remove-topic': topic.id,
+      'aria-label': `Delete topic label ${topic.name}` }, 'Delete');
+    button.addEventListener('click', () => {
+      pendingTopic = topic;
+      refs['remove-description'].textContent = `Delete “${topic.name}”? Its screenshots and study notes will be kept.`;
+      refs['remove-topic'].hidden = false;
+      refs['remove-cancel'].focus();
+    });
+    return node('div', { class: 'manage-row' },
+      node('p', {}, topic.name, node('small', {}, noun(counts.get(topic.id) || 0, 'capture'))), button);
+  }));
+  if (!topics.length) refs['manage-list'].append(node('p', {}, 'No topic labels saved yet.'));
+}
+
+function renderFolderManager() {
+  refs['folder-list'].replaceChildren(...folders.map(folder => {
