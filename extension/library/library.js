@@ -1008,3 +1008,14 @@ async function restore(file) {
 
 function cleanPrint() {
   refs.printout.replaceChildren();
+  for (const url of printUrls) URL.revokeObjectURL(url);
+  printUrls = [];
+}
+
+async function printView() {
+  cleanPrint();
+  const selected = [...rows];
+  const demo = state.demo;
+  refs.printout.append(node('h1', {}, refs['page-title'].textContent + ' · ScreenNotes'));
+  try {
+    for (const note of selected) {
