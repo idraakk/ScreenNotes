@@ -978,3 +978,12 @@ async function restore(file) {
   if (known.has('') || knownFolders.has('') || (data.lastTopicId && !known.has(data.lastTopicId))) {
     throw new Error('The backup contains invalid topic labels or folders.');
   }
+  const entries = [];
+  const seen = new Set();
+  for (const item of data.entries) {
+    const note = normalizeNote(item?.note);
+    if (note.topicId && !known.has(note.topicId)) throw new Error('A note in this backup refers to a missing topic label.');
+    if (note.folderId && !knownFolders.has(note.folderId)) throw new Error('A note in this backup refers to a missing folder.');
+    if (seen.has(note.id)) throw new Error('The backup contains duplicate note IDs.');
+    seen.add(note.id);
+    const image = imageBlob(item.image);
