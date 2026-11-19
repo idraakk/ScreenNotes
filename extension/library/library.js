@@ -924,3 +924,17 @@ function renderFolderManager() {
 }
 
 async function transfer(job) {
+  if (transferBusy) return;
+  transferBusy = true;
+  for (const id of ['backup', 'import', 'print']) refs[id].disabled = true;
+  refs['transfer-status'].textContent = 'Working…';
+  try { refs['transfer-status'].textContent = await job(); }
+  catch (error) { refs['transfer-status'].textContent = error.message; }
+  finally {
+    transferBusy = false;
+    refs.backup.disabled = refs.import.disabled = false;
+    refs.print.disabled = !rows.length;
+  }
+}
+
+async function backup() {
