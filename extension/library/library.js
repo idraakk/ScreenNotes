@@ -966,3 +966,15 @@ async function backup() {
 }
 
 async function restore(file) {
+  const data = JSON.parse(await file.text());
+  if (data?.format !== BACKUP_FORMAT || ![1, 2, 3].includes(data.version) || !Array.isArray(data.entries)
+    || (data.version >= 2 && !Array.isArray(data.topics)) || (data.version === 3 && !Array.isArray(data.folders))) {
+    throw new Error('Choose a ScreenNotes backup.');
+  }
+  const names = data.version >= 2 ? data.topics.map(topicName) : [];
+  const folderNames = data.version === 3 ? data.folders.map(topicName) : [];
+  const known = new Set(names.map(topicId));
+  const knownFolders = new Set(folderNames.map(topicId));
+  if (known.has('') || knownFolders.has('') || (data.lastTopicId && !known.has(data.lastTopicId))) {
+    throw new Error('The backup contains invalid topic labels or folders.');
+  }
