@@ -998,3 +998,13 @@ async function restore(file) {
     }
     entries.push({ note, image, preview: await makePreview(image), versions });
   }
+  const added = await addNotes(entries, { ignoreExisting: true, topics: names, lastTopicId: data.lastTopicId, folders: folderNames });
+  if (state.demo) setDemo(false);
+  await refresh();
+  chrome.runtime.sendMessage({ type: 'library-updated' }).catch(() => {});
+  const kept = entries.length - added;
+  return `Imported ${noun(added, 'note')}. Kept ${kept} existing ${kept === 1 ? 'note' : 'notes'}.`;
+}
+
+function cleanPrint() {
+  refs.printout.replaceChildren();
