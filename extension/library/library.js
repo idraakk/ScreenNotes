@@ -880,3 +880,16 @@ async function refresh() {
   }
   const restorePhoto = !libraryReady && history.state?.photo;
   if (revisionQueue && !state.demo) {
+    const live = new Map(library.map(note => [note.id, note]));
+    revisionQueue = revisionQueue.map(note => live.get(note.id)).filter(Boolean);
+  }
+  libraryReady = true;
+  render();
+  if (restorePhoto && (state.demo ? sampleNotes : library).some(n => n.id === restorePhoto.id)) {
+    openViewer(restorePhoto.id, restorePhoto.recall, restorePhoto.revise, true);
+  }
+  if (refs['topic-manager'].open) renderTopicManager();
+  if (refs['folder-manager'].open) renderFolderManager();
+}
+
+function renderTopicManager() {
