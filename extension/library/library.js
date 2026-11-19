@@ -1019,3 +1019,20 @@ async function printView() {
   refs.printout.append(node('h1', {}, refs['page-title'].textContent + ' · ScreenNotes'));
   try {
     for (const note of selected) {
+      const source = await (demo ? sampleImage(note) : readImage(note.id, true));
+      const article = node('article', {}, node('h2', {}, title(note)),
+        node('p', {}, `#${note.serial} · ${note.videoTitle} · ${formatTime(note.time)}`));
+      if (source) {
+        const blob = await markedImage(source, note.marks);
+        const url = URL.createObjectURL(blob);
+        printUrls.push(url);
+        const img = node('img', { src: url, alt: 'Captured video frame' });
+        article.append(img);
+        await img.decode();
+      }
+      if (note.body) article.append(node('p', {}, note.body));
+      if (note.topicName) article.append(node('p', {}, `Topic · ${note.topicName}`));
+      if (note.tags.length) article.append(node('p', {}, note.tags.join(' · ')));
+      if (!demo) article.append(node('a', { href: watchUrl(note) }, 'Open at timestamp'));
+      refs.printout.append(article);
+    }
