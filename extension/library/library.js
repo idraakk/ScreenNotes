@@ -938,3 +938,12 @@ async function transfer(job) {
 }
 
 async function backup() {
+  const snapshot = await backupSnapshot();
+  const images = new Map(snapshot.images.map(item => [item.id, item.blob]));
+  const histories = new Map();
+  for (const version of snapshot.versions) {
+    if (!histories.has(version.captureId)) histories.set(version.captureId, []);
+    histories.get(version.captureId).push(version);
+  }
+  const entries = [];
+  for (const note of snapshot.notes) {
