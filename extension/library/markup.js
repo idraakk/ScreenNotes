@@ -92,3 +92,19 @@ export function markupEditor({ canvas, tool, color, text, textWrap, undo, clear,
   canvas.addEventListener('pointerdown', event => {
     if (!image || event.button !== 0 || stroke) return;
     if (draft.length >= 120) { status.textContent = 'This frame has reached 120 marks.'; return; }
+    const at = point(event);
+    if (tool.value === 'text') {
+      if (!text.value.trim()) { status.textContent = 'Enter text before placing it.'; text.focus(); return; }
+      draft.push({ kind: 'text', color: color.value, at, text: text.value });
+      repaint();
+      return;
+    }
+    canvas.setPointerCapture(event.pointerId);
+    stroke = { id: event.pointerId, mark: { kind: tool.value, color: color.value, points: [at] } };
+    repaint();
+  });
+  canvas.addEventListener('pointermove', event => {
+    if (stroke?.id !== event.pointerId || stroke.mark.points.length >= 1500) return;
+    stroke.mark.points.push(point(event));
+    repaint();
+  });
