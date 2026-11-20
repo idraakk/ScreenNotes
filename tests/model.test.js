@@ -35,3 +35,12 @@ test('combines scope, video, favorites, tags and search terms', () => {
   const a = note({ favorite: true });
   const b = note({ id: 'second', playlistId: 'PL-other' });
   const c = note({ id: 'third', playlistId: '', favorite: true });
+  const data = [a, b, c];
+  assert.deepEqual(filterNotes(data, { playlist: 'PL-course', video: a.videoId, favorite: true,
+    tag: 'KINEMATICS', query: 'signed 1:05 physics' }), [a]);
+  assert.deepEqual(filterNotes(data, { playlist: 'standalone', query: 'signed' }), [c]);
+  assert.deepEqual(filterNotes(data, { query: 'missing' }), []);
+});
+
+test('playlist order keeps missing positions with their video and sorts frames by playback time', () => {
+  const a = note();
