@@ -1094,3 +1094,13 @@ refs['create-folder'].addEventListener('submit', async event => {
   if (folderBusy) return;
   folderBusy = true;
   try {
+    const id = await createFolder(refs['folder-name'].value);
+    if (!id) throw new Error('Enter a folder name.');
+    refs['folder-name'].value = '';
+    await refresh();
+    refs['folder-status'].textContent = 'Folder ready. Choose it when saving or editing a capture.';
+    chrome.runtime.sendMessage({ type: 'library-updated' }).catch(() => {});
+  } catch (error) { refs['folder-status'].textContent = error.message; }
+  finally { folderBusy = false; }
+});
+refs['folder-cancel'].addEventListener('click', () => {
