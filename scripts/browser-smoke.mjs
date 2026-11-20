@@ -365,3 +365,13 @@ try {
       [...root.querySelectorAll('.tag-choices button')].find(button => button.textContent.endsWith('Formula')).click();
       const topic = ${JSON.stringify(nextTopic)};
       if (${fromMenu}) {
+        const saved = root.querySelector('[aria-label="Saved topic labels"]');
+        saved.value = topic;
+        saved.dispatchEvent(new Event('change'));
+        if (root.querySelector('#sn-topic').value !== 'Forces') throw new Error('Could not reuse the saved label.');
+      } else if (topic) {
+        const field = root.querySelector('#sn-topic');
+        field.value = topic;
+        field.dispatchEvent(new Event('input'));
+      }
+      if ('${mode}' === 'snip') {
