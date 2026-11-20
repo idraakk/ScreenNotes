@@ -77,3 +77,18 @@ export function markupEditor({ canvas, tool, color, text, textWrap, undo, clear,
     image = bitmap;
     canvas.width = image.width;
     canvas.height = image.height;
+    canvas.style.setProperty('--mark-aspect', image.width / image.height);
+    canvas.hidden = false;
+    draft = normalizeMarks(marks);
+    status.textContent = 'Draw on the frame or choose Text and click where it should go.';
+    repaint();
+    return true;
+  }
+  function point(event) {
+    const rect = canvas.getBoundingClientRect();
+    const bound = value => Math.min(1, Math.max(0, value));
+    return [bound((event.clientX - rect.left) / rect.width), bound((event.clientY - rect.top) / rect.height)];
+  }
+  canvas.addEventListener('pointerdown', event => {
+    if (!image || event.button !== 0 || stroke) return;
+    if (draft.length >= 120) { status.textContent = 'This frame has reached 120 marks.'; return; }
