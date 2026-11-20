@@ -327,3 +327,14 @@ try {
   await pressCaptureKey('KeyS', true);
   await until(() => composer(`!!${find}?.querySelector('form')`), 'modified shortcut routed to capture editor');
   await composer(`${find}.querySelector('header button').click()`);
+  for (const [mode, label, preselected, nextTopic, fromMenu] of [
+    ['frame', 'Newton’s second law', '', 'Forces', false],
+    ['snip', 'Crop of the equation', 'Forces', '', false],
+    ['frame', 'Motion and acceleration', 'Forces', 'Kinematics', false],
+    ['frame', 'Related force example', 'Kinematics', 'forces', true]
+  ]) {
+    if (label === 'Newton’s second law' || label === 'Crop of the equation') {
+      await pressCaptureKey(mode === 'snip' ? 'KeyU' : 'KeyS');
+      await until(() => composer(`!!${find}?.querySelector('form')`), `keyboard ${mode} in windowed player`);
+      assert.equal(await composer(`!${find}.querySelector('.coords').hidden`), mode === 'snip');
+    } else await openCapture(mode);
