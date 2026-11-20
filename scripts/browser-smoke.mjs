@@ -427,3 +427,18 @@ try {
   await select('#sort', 'timestamp');
   await select('#group', 'video');
   await click('[data-layout="list"]');
+  assert.equal(await evaluate(library, 'document.querySelector(".note-grid").dataset.layout'), 'list');
+  await click('[data-layout="study"]');
+  assert.equal(await evaluate(library, 'document.querySelector(".note-grid").dataset.layout'), 'study');
+  await click('.picture[aria-label="View Newton’s second law"]');
+  await until(() => evaluate(library, 'document.querySelector("#full-image").naturalWidth === 640 && document.querySelector("#full-image").naturalHeight === 360'), 'windowed video bounds');
+  await click('[data-close="viewer"]');
+  await click('.picture[aria-label="View Crop of the equation"]');
+  await until(() => evaluate(library, 'document.querySelector("#full-image").naturalWidth === 320'), 'cropped image width');
+  assert.equal(await evaluate(library, 'document.querySelector("#watch").href'), fixtureUrl + '&t=0');
+  assert.equal(await text('#viewer-body'), 'Force changes momentum.');
+  assert.equal(await text('#viewer-topic button'), 'Forces');
+  await click('#edit-start');
+  await evaluate(library, 'document.querySelector("#edit-label").value = "Edited crop"; document.querySelector("#edit").requestSubmit()');
+  await until(async () => (await text('#viewer-title')) === 'Edited crop', 'edited note');
+  await click('[data-close="viewer"]');
