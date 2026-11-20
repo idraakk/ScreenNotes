@@ -1125,3 +1125,14 @@ refs['manage-topics'].addEventListener('click', () => {
   renderTopicManager();
   refs['topic-manager'].showModal();
 });
+refs['topic-manager'].addEventListener('cancel', event => { if (removingTopic) event.preventDefault(); });
+refs['remove-cancel'].addEventListener('click', () => {
+  if (removingTopic) return;
+  refs['remove-topic'].hidden = true;
+  $$(`[data-remove-topic]`).find(button => button.dataset.removeTopic === pendingTopic?.id)?.focus();
+});
+refs['remove-topic'].addEventListener('submit', async event => {
+  event.preventDefault();
+  if (removingTopic || !pendingTopic) return;
+  removingTopic = refs['remove-submit'].disabled = true;
+  try {
