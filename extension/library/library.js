@@ -1249,3 +1249,11 @@ refs['mark-tools'].addEventListener('submit', event => {
     refs['mark-tools'].querySelector('[type="submit"]'));
 });
 refs['edit-start'].addEventListener('click', () => {
+  const note = viewerRows().find(item => item.id === openId);
+  if (!note || viewerBusy || !refs['mark-tools'].hidden) return;
+  refs.delete.hidden = true;
+  refs['edit-topic'].value = note.topicName || '';
+  refs['edit-label'].value = note.label;
+  refs['edit-body'].value = note.body;
+  refs['edit-prompt'].value = note.prompt || '';
+  refs['edit-folder'].value = note.folderName || '';
