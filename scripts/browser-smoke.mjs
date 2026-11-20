@@ -127,3 +127,16 @@ try {
     }
   }, 'ScreenNotes service worker');
   const workerSession = worker.session;
+  const commands = await evaluate(workerSession, 'chrome.commands.getAll()');
+  for (const name of ['capture-frame', 'capture-snip']) {
+    assert.ok(commands.find(command => command.name === name)?.shortcut, `${name} was unassigned`);
+  }
+  const origin = worker.url.replace('/background.js', '');
+  const libraryPath = origin + '/library/index.html';
+  await evaluate(workerSession, `(async () => {
+    const canvas = new OffscreenCanvas(20, 20);
+    canvas.getContext('2d').fillRect(0, 0, 20, 20);
+    const image = await canvas.convertToBlob({type:'image/webp'});
+    await new Promise((resolve, reject) => {
+      const request = indexedDB.open('screennotes', 1);
+      request.onupgradeneeded = () => {
