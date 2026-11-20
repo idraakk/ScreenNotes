@@ -648,3 +648,16 @@ try {
     'restored markup and frame history');
   assert.equal((await text('#viewer-source')).split(' · ')[0], originalSerial);
   const { targetId: popupId } = await cdp('Target.createTarget', { url: origin + '/popup/index.html' });
+  const popup = await attach(popupId);
+  await until(() => evaluate(popup, 'document.querySelector("#frame-key")?.textContent'), 'visible shortcut badge');
+  const badge = await evaluate(popup, `(() => {
+    const style = getComputedStyle(document.querySelector('#frame-key'));
+    return [style.color, style.backgroundColor];
+  })()`);
+  assert.deepEqual(badge, ['rgb(255, 255, 255)', 'rgb(22, 57, 46)']);
+  console.log('Chromium smoke passed: official cover selection, thumbnail and capture stacks, Back and Forward, compact gallery cards, capture layout, keyboard shortcuts, and library workflows.');
+  await cdp('Browser.close').catch(() => {});
+} finally {
+  socket?.close();
+  browser.kill();
+}
