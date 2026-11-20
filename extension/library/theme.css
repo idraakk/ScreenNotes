@@ -16,3 +16,13 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); }
+[hidden] { display: none !important; }
+a { color: var(--accent); text-decoration: none; }
+button, .button, input, textarea, select { font: inherit; }
+button, .button, select {
+  padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--surface); color: var(--text); cursor: pointer;
+}
+button:hover:not(:disabled), .button:hover, select:hover { background: var(--raised); border-color: #95a394; }
+button:disabled { opacity: .48; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
