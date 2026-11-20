@@ -1339,3 +1339,13 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) refr
 window.addEventListener('popstate', event => {
   if (returningFromViewer) { returningFromViewer = false; return; }
   if (refs.viewer.open && !event.state?.photo) { refs.viewer.close(); return; }
+  const saved = event.state?.[historyKey];
+  if (!saved) return;
+  Object.assign(state, saved);
+  refs.search.value = state.query;
+  if (libraryReady) redraw();
+  if (event.state?.photo) {
+    const { id, recall, revise } = event.state.photo;
+    if ((state.demo ? sampleNotes : library).some(n => n.id === id)) openViewer(id, recall, revise, true);
+    return;
+  }
