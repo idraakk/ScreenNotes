@@ -14,3 +14,19 @@ function draw(canvas, image, marks) {
       ctx.textBaseline = 'top';
       ctx.lineWidth = Math.max(2, scale * .007);
       ctx.strokeStyle = '#161420';
+      const x = mark.at[0] * width;
+      const y = mark.at[1] * height;
+      ctx.strokeText(mark.text, x, y, Math.max(5, width - x));
+      ctx.fillText(mark.text, x, y, Math.max(5, width - x));
+    } else {
+      const size = scale * (mark.kind === 'highlight' ? .035 : .008);
+      ctx.globalAlpha = mark.kind === 'highlight' ? .38 : 1;
+      ctx.lineWidth = Math.max(2, size);
+      ctx.lineCap = ctx.lineJoin = 'round';
+      ctx.beginPath();
+      if (mark.points.length === 1) {
+        const [x, y] = mark.points[0];
+        ctx.arc(x * width, y * height, ctx.lineWidth / 2, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        for (const [index, [x, y]] of mark.points.entries()) {
