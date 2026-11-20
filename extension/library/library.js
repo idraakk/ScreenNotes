@@ -1046,3 +1046,14 @@ async function printView() {
 
 refs['page-title'].tabIndex = -1;
 refs['filter-toggle'].addEventListener('click', () => {
+  const open = refs['gallery-controls'].hidden;
+  refs['gallery-controls'].hidden = !open;
+  refs['filter-toggle'].setAttribute('aria-expanded', String(open));
+});
+refs.search.addEventListener('input', () => { state.query = refs.search.value; redraw(); });
+refs.video.addEventListener('change', () => { state.chapter = null; state.video = refs.video.value; redraw(); });
+refs.tag.addEventListener('change', () => { state.tag = refs.tag.value; redraw(); });
+for (const key of ['size', 'sort', 'group']) refs[key].addEventListener('change', () => {
+  applySetting(key, refs[key].value);
+  redraw();
+});
