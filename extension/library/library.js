@@ -1104,3 +1104,14 @@ refs['create-folder'].addEventListener('submit', async event => {
   finally { folderBusy = false; }
 });
 refs['folder-cancel'].addEventListener('click', () => {
+  if (!folderBusy) refs['remove-folder'].hidden = true;
+});
+refs['remove-folder'].addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!pendingFolder || folderBusy) return;
+  folderBusy = true;
+  try {
+    await deleteFolder(pendingFolder.id);
+    refs['remove-folder'].hidden = true;
+    await refresh();
+    refs['folder-status'].textContent = 'Folder removed. Its screenshots are still in your library.';
