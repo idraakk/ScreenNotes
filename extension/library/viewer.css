@@ -27,3 +27,17 @@ body:has(#viewer[open]) { overflow: hidden; }
   align-items: start; gap: 8px; pointer-events: none; padding: 10px clamp(8px, 1.4vw, 20px); }
 .viewer-header p { align-self: center; padding: 6px 9px; background: #213126e8; border-radius: 20px;
   color: #fbf8ec; font: 500 14px ui-monospace, monospace; letter-spacing: .08em; white-space: nowrap; }
+.viewer-header button { min-height: 34px; pointer-events: auto; background: #28392ce8; }
+.viewer-header > button { justify-self: start; }
+.viewer-view-options { display: flex; justify-self: end; justify-content: end; flex-wrap: wrap; gap: 6px; }
+.viewer-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-height: 0;
+  background: #101913;
+}
+#viewer #frame-canvas { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center;
+  position: relative; isolation: isolate; min-height: 0; height: 100%; overflow: hidden; background: transparent; border-radius: 0;
+  container-type: size; }
