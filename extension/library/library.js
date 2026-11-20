@@ -1238,3 +1238,14 @@ refs['mark-cancel'].addEventListener('click', () => {
   if (viewerBusy) return;
   editor.reset();
   refs['mark-tools'].hidden = true;
+  refs.viewer.classList.remove('marking');
+  refs['mark-start'].disabled = false;
+  updateViewerNotes();
+  (refs['viewer-details'].hidden ? refs['viewer-notes'] : refs['mark-start']).focus();
+});
+refs['mark-tools'].addEventListener('submit', event => {
+  event.preventDefault();
+  editViewer(id => updateNote(id, { marks: editor.value() }), 'Markup saved.',
+    refs['mark-tools'].querySelector('[type="submit"]'));
+});
+refs['edit-start'].addEventListener('click', () => {
