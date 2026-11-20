@@ -57,3 +57,17 @@ body:has(#viewer[open]) { overflow: hidden; }
 .frame-arrow i { display: block; width: 10px; height: 10px; border: 0 solid currentColor; border-right-width: 2px;
   border-top-width: 2px; transform: translateX(-2px) rotate(45deg); }
 #previous i { transform: translateX(2px) rotate(-135deg); }
+.viewer-details { position: absolute; z-index: 4; inset: 54px 10px 10px auto;
+  width: min(375px, calc(100% - 20px)); min-width: 0; overflow: auto; overscroll-behavior: contain;
+  padding: clamp(12px, 1.4vw, 21px); background: #203027; border: 1px solid var(--line); border-radius: 10px; }
+[data-details-area="right"] .viewer-details { width: min(420px, var(--details-space)); }
+[data-details-area="bottom"] .viewer-details { inset: auto 10px 7px; width: min(960px, calc(100% - 20px));
+  height: var(--details-space); margin-inline: auto; }
+[data-details-area="overlay"] .viewer-details { background: #203027fa; box-shadow: 0 8px 32px #0009; }
+#viewer-error { position: absolute; z-index: 6; left: 12px; bottom: 12px; max-width: calc(100% - 24px);
+  padding: 9px 12px; background: #29202c; border: 1px solid #8b5663; border-radius: 8px; }
+#viewer-title { font-size: clamp(21px, 2.2vw, 33px); font-weight: 650; line-height: 1.13; letter-spacing: -.03em; }
+#viewer-source { font-size: 15px; color: var(--muted); line-height: 1.6; margin-block: 7px 12px; }
+#viewer .study-note { background: #17261b; border: 1px solid #4b6450; border-left: 3px solid #ceaf65; }
+#viewer .study-note h3 { color: #e3d9ad; font-size: 14px; }
+#viewer .topic-chip, #viewer .tag { color: #e4ecd9; background: #314b36; border-color: #536a55; }
