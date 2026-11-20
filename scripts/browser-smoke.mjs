@@ -507,3 +507,12 @@ try {
   await click('#mark-start');
   await until(() => evaluate(library, '!document.querySelector("#mark-tools").hidden'), 'markup editor');
   await select('#mark-tool', 'text');
+  const rect = await evaluate(library, `(() => {
+    document.querySelector('#mark-text').value = 'Check the units';
+    const {x, y, width, height} = document.querySelector('#mark-canvas').getBoundingClientRect();
+    return {x: x + width * .25, y: y + height * .25};
+  })()`);
+  await cdp('Input.dispatchMouseEvent', { type: 'mousePressed', ...rect, button: 'left', clickCount: 1 }, library);
+  await cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', ...rect, button: 'left', clickCount: 1 }, library);
+  await until(() => evaluate(library, '!document.querySelector("#mark-undo").disabled'), 'text placed on image');
+  await select('#mark-tool', 'pen');
