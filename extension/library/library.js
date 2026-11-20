@@ -1349,3 +1349,14 @@ window.addEventListener('popstate', event => {
     if ((state.demo ? sampleNotes : library).some(n => n.id === id)) openViewer(id, recall, revise, true);
     return;
   }
+  refs['page-title'].focus({ preventScroll: true });
+});
+
+refresh();
+chrome.commands.getAll().then(commands => {
+  for (const command of commands) {
+    const key = command.name === 'capture-frame' ? 'frame-key' : 'snip-key';
+    refs[key].textContent = command.shortcut || 'Unassigned';
+  }
+  if (libraryReady && !library.length && !state.demo) render();
+}).catch(() => {});
