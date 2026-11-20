@@ -397,3 +397,13 @@ try {
   await composer(`${find}.querySelector('header button').click()`);
   await cdp('Page.bringToFront', {}, library);
   assert.match(await text('#result-count'), /4 notes · 1 video/);
+  assert.equal(await evaluate(library, '[...document.querySelectorAll(".card")].find(card => card.querySelector("h3").textContent === "Motion and acceleration").querySelector(".card-body").textContent'), 'Force changes momentum.');
+  assert.ok(await evaluate(library, '[...document.querySelectorAll(".card .tag")].some(tag => tag.textContent === "Formula")'));
+  assert.ok(await evaluate(library, '[...document.querySelectorAll(".card .tag")].some(tag => tag.textContent === "Midterm review")'));
+  await click('[data-collection="lectures"]');
+  await until(() => evaluate(library, `document.querySelector('.lecture-cover img')?.src === ${JSON.stringify(officialCover)}`), 'official playlist cover supersedes the first saved video');
+  assert.deepEqual(await evaluate(library, '[...document.querySelectorAll(".lecture-layer")].map(img => img.src)'), [
+    'https://i.ytimg.com/vi/physics0011/mqdefault.jpg', 'https://i.ytimg.com/vi/lecture0022/mqdefault.jpg'
+  ]);
+  await click('[data-collection="topics"]');
+  assert.equal(await text('#page-title'), 'Topic labels');
