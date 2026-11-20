@@ -1082,3 +1082,15 @@ refs.shortcuts.addEventListener('click', () => chrome.tabs.create({ url: 'chrome
 for (const button of $$('[data-close]')) button.addEventListener('click', () => {
   if (!viewerBusy && !transferBusy && !removingTopic && !folderBusy) refs[button.dataset.close].close();
 });
+refs['folders-open'].addEventListener('click', () => {
+  refs['folder-name'].value = refs['folder-status'].textContent = '';
+  refs['remove-folder'].hidden = true;
+  renderFolderManager();
+  refs['folder-manager'].showModal();
+});
+refs['folder-manager'].addEventListener('cancel', event => { if (folderBusy) event.preventDefault(); });
+refs['create-folder'].addEventListener('submit', async event => {
+  event.preventDefault();
+  if (folderBusy) return;
+  folderBusy = true;
+  try {
