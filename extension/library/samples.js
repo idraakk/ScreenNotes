@@ -44,3 +44,20 @@ export function sampleImage(note) {
   ink.fillRect(0, 0, 900, 506);
   ink.strokeStyle = light ? '#172d5911' : '#d9ffe717';
   for (let x = 24; x < 900; x += 28) ink.strokeRect(x, 0, 0.2, 506);
+  for (let y = 16; y < 506; y += 28) ink.strokeRect(0, y, 900, 0.2);
+
+  function text(value, x, y, size, color = fg, font = 'Georgia') {
+    ink.fillStyle = color;
+    ink.font = `${size}px ${font}`;
+    ink.fillText(value, x, y);
+  }
+  function line(points, color = accent, width = 4) {
+    ink.strokeStyle = color;
+    ink.lineWidth = width;
+    ink.lineJoin = 'round';
+    ink.lineCap = 'round';
+    ink.beginPath();
+    ink.moveTo(...points[0]);
+    for (const point of points.slice(1)) ink.lineTo(...point);
+    ink.stroke();
+  }
