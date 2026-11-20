@@ -1178,3 +1178,14 @@ refs.next.addEventListener('click', () => stepViewer(1));
 function downloadViewer(blob) {
   const note = viewerRows().find(item => item.id === openId);
   if (!blob || !note) return;
+  const extension = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }[blob.type] || 'webp';
+  download(blob, `screennotes-${note.videoId}-${note.serial}-${Math.floor(activeRevision?.time ?? note.time)}s.${extension}`);
+}
+refs.download.addEventListener('click', () => downloadViewer(displayBlob));
+refs['download-original'].addEventListener('click', () => downloadViewer(viewerBlob));
+refs['version-back'].addEventListener('click', () => showViewer());
+refs['version-restore'].addEventListener('click', () => {
+  const version = activeRevision;
+  if (version) editViewer(id => restoreRevision(id, version.id), 'Frame restored. The newer frame is in history.', refs['version-restore']);
+});
+refs.revise.addEventListener('click', () => {
