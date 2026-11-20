@@ -111,3 +111,16 @@ test('lecture folders separate playlist captures and preserve video positions', 
 });
 
 test('uses YouTube playlist art and finds related playlist videos', () => {
+  const thumb = 'https://yt3.googleusercontent.com/playlist-image';
+  const page = {
+    sidebar: { playlistSidebarRenderer: { items: [{ playlistSidebarPrimaryInfoRenderer: {
+      thumbnailRenderer: { playlistCustomThumbnailRenderer: { thumbnail: { thumbnails: [
+        { url: 'https://invalid.example/not-a-youtube-image', width: 1024 }, { url: thumb, width: 640 }
+      ] } } }
+    } }] } },
+    header: { playlistHeaderRenderer: { playlistHeaderBanner: { heroPlaylistThumbnailRenderer: {
+      thumbnail: { thumbnails: [{ url: 'https://i.ytimg.com/vi/firstvideo1/mqdefault.jpg' }] }
+    } } } },
+    contents: [{ playlistVideoRenderer: { videoId: 'firstvideo1' } },
+      { playlistVideoRenderer: { videoId: 'secondvid02' } }, { playlistVideoRenderer: { videoId: 'firstvideo1' } }]
+  };
