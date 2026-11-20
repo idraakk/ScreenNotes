@@ -1136,3 +1136,18 @@ refs['remove-topic'].addEventListener('submit', async event => {
   if (removingTopic || !pendingTopic) return;
   removingTopic = refs['remove-submit'].disabled = true;
   try {
+    const count = await deleteTopic(pendingTopic.id);
+    refs['remove-topic'].hidden = true;
+    refs['manage-status'].textContent = `Label deleted. Kept ${noun(count, 'capture')}.`;
+    await refresh();
+    refs['topic-manager'].querySelector('[data-close]').focus();
+    chrome.runtime.sendMessage({ type: 'library-updated' }).catch(() => {});
+  } catch (error) {
+    refs['manage-status'].textContent = error.message;
+  } finally {
+    removingTopic = refs['remove-submit'].disabled = false;
+  }
+});
+refs.viewer.addEventListener('close', () => {
+  if (refs.viewer.open) return;
+  revisionQueue = null;
