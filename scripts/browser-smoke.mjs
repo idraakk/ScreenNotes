@@ -565,3 +565,22 @@ try {
   assert.equal(series, 2);
   await click('.picture[aria-label="View Edited crop"]');
   await until(() => evaluate(library, 'document.querySelector("#full-image").naturalWidth === 640'), 'updated image');
+  assert.equal((await text('#viewer-source')).split(' · ')[0], originalSerial);
+  await until(() => evaluate(library, '!document.querySelector("#version-list").hidden'), 'frame history shown');
+  await evaluate(library, 'document.querySelector("#version-list").open = true');
+  await click('#versions button');
+  await until(() => evaluate(library, 'document.querySelector("#full-image").naturalWidth === 320'), 'archived crop and markup loaded');
+  await click('#version-restore');
+  await until(() => evaluate(library, 'document.querySelector("#full-image").naturalWidth === 320 && document.querySelector("#version-actions").hidden'), 'restored earlier version');
+  assert.equal((await text('#viewer-source')).split(' · ')[0], originalSerial);
+  await click('[data-close="viewer"]');
+  await click('#folders button');
+  assert.equal(await text('#result-count'), '2 notes · 1 video');
+  await cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false }, library);
+  await evaluate(library, 'document.querySelector(\'.picture[aria-label="View Edited crop"]\').click()', true);
+  await until(() => evaluate(library, 'document.querySelector("#full-image").naturalWidth === 320'), 'full-screen viewer image');
+  await until(() => evaluate(library,
+    'Math.abs(document.querySelector("#viewer").getBoundingClientRect().width - innerWidth) < 1'), 'edge-to-edge viewer bounds');
+  await until(() => evaluate(library, '!!document.fullscreenElement'), 'native browser full screen');
+  await until(() => evaluate(library, 'document.querySelector("#viewer").dataset.detailsArea === "right"'), 'notes in portrait image gutter');
+  assert.ok(await evaluate(library, `(() => {
