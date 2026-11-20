@@ -88,3 +88,14 @@ test('indexes captures by number and validates saved markup coordinates', () => 
 });
 
 test('fits photos before placing notes in the space the image leaves', () => {
+  const wide = fittedFrame(1920, 1080, 640, 360);
+  assert.deepEqual(wide, { width: 1920, height: 1080, side: 0, end: 0 });
+  assert.equal(notesPlacement(wide).area, 'overlay');
+  assert.deepEqual(notesPlacement(fittedFrame(1440, 900, 360, 720)), { area: 'right', size: 473 });
+  assert.equal(notesPlacement(fittedFrame(900, 1400, 640, 360)).area, 'bottom');
+  assert.equal(fittedFrame(0, 900, 640, 360), null);
+});
+
+test('lecture folders separate playlist captures and preserve video positions', () => {
+  const ten = note();
+  const two = note({ id: 'second', videoId: 'secondvid02', videoTitle: 'Lecture 2', playlistIndex: 2 });
