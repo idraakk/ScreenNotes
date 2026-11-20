@@ -84,3 +84,16 @@ try {
   });
   const pending = new Map();
   const handlers = new Map();
+  let serial = 0;
+  socket.addEventListener('message', event => {
+    const message = JSON.parse(event.data);
+    if (message.id) {
+      const job = pending.get(message.id);
+      pending.delete(message.id);
+      if (message.error) job?.reject(new Error(message.error.message));
+      else job?.resolve(message.result);
+    } else {
+      handlers.get(`${message.sessionId}:${message.method}`)?.(message.params);
+    }
+  });
+  function cdp(method, params = {}, sessionId) {
