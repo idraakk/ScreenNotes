@@ -11,3 +11,15 @@ await mkdir(output, { recursive: true });
 const profile = await mkdtemp(join(output, 'chromium-'));
 const extension = resolve('extension');
 const fixtureUrl = 'https://www.youtube.com/watch?v=physics0011&list=PL-physics&index=2';
+const fixture = `<!doctype html><meta charset="utf-8"><title>Newton’s Laws - YouTube</title>
+<ytd-watch-flexy video-id="physics0011"><ytd-watch-metadata><div id="description-inline-expander" hidden>00:00 Introduction
+00:10 Force
+00:20 Acceleration</div></ytd-watch-metadata></ytd-watch-flexy>
+<ytd-watch-metadata><h1><yt-formatted-string>Newton’s Laws</yt-formatted-string></h1></ytd-watch-metadata>
+<ytd-playlist-panel-renderer style="display:block">
+  <a id="title" href="/playlist?list=PL-physics">Physics for Class 11th</a>
+</ytd-playlist-panel-renderer>
+<div id="movie_player"><video controls muted style="width:640px;height:360px"></video></div>
+<aside style="position:absolute;left:665px;top:20px;background:#ff0080;padding:30px">Suggested videos</aside>
+<section style="background:#ff0080;width:640px;padding-block:12px">Comments</section>
+<script>
