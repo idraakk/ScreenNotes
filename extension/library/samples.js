@@ -91,3 +91,22 @@ export function sampleImage(note) {
       ink.fillStyle = '#193833';
       ink.arc(313, 275, 10, 0, 2 * Math.PI);
       ink.fill();
+      ink.stroke();
+      text('f(x)', 75, 171, 24);
+      text('x', 521, 449, 24);
+      text('x → a', 572, 265, 40, accent);
+      text('left limit = right limit', 554, 323, 26);
+    }
+  } else if (note.art === 'forces') {
+    line([[238, 348], [596, 348]], fg);
+    line([[331, 348], [331, 251], [480, 251], [480, 348]], fg);
+    arrow(405, 249, 405, 160);
+    arrow(405, 350, 405, 447);
+    arrow(482, 299, 607, 299);
+    arrow(330, 299, 208, 299);
+    text('N', 424, 179, 28);
+    text('mg', 422, 435, 28);
+    text('F', 617, 307, 28);
+    text('f', 180, 307, 28);
+    text('ΣF = ma', 647, 242, 39, accent);
+  } else {
