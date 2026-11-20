@@ -442,3 +442,19 @@ try {
   await evaluate(library, 'document.querySelector("#edit-label").value = "Edited crop"; document.querySelector("#edit").requestSubmit()');
   await until(async () => (await text('#viewer-title')) === 'Edited crop', 'edited note');
   await click('[data-close="viewer"]');
+  await click('.favorite[aria-label="Favorite Edited crop"]');
+  await until(() => evaluate(library, 'document.querySelector(\'.favorite[aria-label="Favorite Edited crop"]\')?.getAttribute("aria-pressed") === "true"'), 'favorite flag');
+  await click('#export-menu');
+  await evaluate(library, 'window.backupBlob = null; URL.createObjectURL = ((original) => blob => { if (blob.type === "application/json") window.backupBlob = blob; return original.call(URL, blob); })(URL.createObjectURL);');
+  await click('#backup');
+  await until(() => evaluate(library, '!!window.backupBlob'), 'JSON backup');
+  assert.deepEqual(await evaluate(library, 'window.backupBlob.text().then(text => {const data = JSON.parse(text); return [data.entries.length, data.topics, data.lastTopicId];})'), [4, ['Forces'], 'forces']);
+  await click('[data-close="transfer"]');
+  await click('.picture[aria-label="View Edited crop"]');
+  await click('#delete-start');
+  await click('#delete button[type="submit"]');
+  await until(async () => (await text('#result-count')) === '3 notes · 1 video', 'deleted note');
+  await click('#export-menu');
+  await evaluate(library, `(() => {
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([window.backupBlob], 'backup.json', {type:'application/json'}));
