@@ -25,3 +25,16 @@
 .lecture-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr)); gap:26px; }
 .lecture-card { padding:0 0 12px; border:0; border-bottom:1px solid var(--line); border-radius:0; }
 .lecture-card:hover:not(:disabled) { box-shadow:none; background:transparent; border-color:var(--accent); }
+.lecture-stack,.lecture-arrow { transition:transform 180ms ease-out; }
+.lecture-card:is(:hover,:focus-visible) .lecture-stack { transform:translateY(-3px); }
+.lecture-card:hover .lecture-arrow { transform:translateX(3px); }
+.lecture-copy strong,.card h3 { font:600 21px/1.23 "Segoe UI Variable Display","Segoe UI",sans-serif; letter-spacing:-.025em; }
+.lecture-copy small,.card-body { font-size:15px; }
+.lecture-info { padding-top:14px; }
+.lecture-index { font-size:13px; border:0; border-right:1px solid var(--line); border-radius:0; }
+.note-grid { --minimum-card:320px; gap:22px; }
+.note-grid[data-size="large"] { --minimum-card:430px; }
+.lecture-cover,.lecture-layer,.card,.topic-strip,.toolbar { border-radius:6px; }
+.results-bar { min-height:48px; }
+.banner,.topic-strip,.toolbar,.empty,.feedback,.study-note,.note-grid[data-layout="study"] .card-body { background:var(--raised); color:var(--text); border-color:var(--line); }
+.banner { margin-top:12px; }
