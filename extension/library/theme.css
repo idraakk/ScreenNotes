@@ -26,3 +26,11 @@ button, .button, select {
 button:hover:not(:disabled), .button:hover, select:hover { background: var(--raised); border-color: #95a394; }
 button:disabled { opacity: .48; cursor: default; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.button { display: inline-flex; align-items: center; }
+.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 700; }
+.primary:hover:not(:disabled), .button.primary:hover { background: #184638; border-color: transparent; }
+.quiet { background: transparent; border-color: transparent; color: var(--accent); }
+.danger, .error { color: var(--danger); }
+input, textarea { color: var(--text); }
+kbd { font: 13px/1.2 ui-monospace, monospace; border: 1px solid var(--line); border-radius: 4px; padding: 3px 5px; color: var(--muted); }
+::selection { background: #235746; color: white; }
