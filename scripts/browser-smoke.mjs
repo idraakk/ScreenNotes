@@ -387,3 +387,13 @@ try {
   assert.equal(await composer(`${find}.querySelector('#sn-topic').value`), 'Forces');
   await composer(`(() => {
     const root = ${find};
+    const saved = root.querySelector('[aria-label="Saved topic labels"]');
+    saved.value = 'kinematics';
+    saved.dispatchEvent(new Event('change'));
+    root.querySelector('.topic-row button').click();
+    root.querySelector('.remove .danger').click();
+  })()`);
+  await until(() => composer(`${find}.querySelector('#sn-topic').value === ''`), 'label removal from composer');
+  await composer(`${find}.querySelector('header button').click()`);
+  await cdp('Page.bringToFront', {}, library);
+  assert.match(await text('#result-count'), /4 notes · 1 video/);
