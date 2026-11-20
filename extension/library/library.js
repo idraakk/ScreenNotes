@@ -1036,3 +1036,13 @@ async function printView() {
       if (!demo) article.append(node('a', { href: watchUrl(note) }, 'Open at timestamp'));
       refs.printout.append(article);
     }
+    window.print();
+    return 'Print view prepared.';
+  } catch (error) {
+    cleanPrint();
+    throw error;
+  }
+}
+
+refs['page-title'].tabIndex = -1;
+refs['filter-toggle'].addEventListener('click', () => {
