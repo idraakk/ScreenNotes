@@ -66,3 +66,15 @@
   .lecture-section,.group,dialog[open]:not(#viewer) { animation:arrive 190ms ease-out; }
   @keyframes arrive { from { opacity:.4; transform:translateY(4px); } }
 }
+@media (prefers-reduced-motion:reduce) { .lecture-stack,.lecture-arrow { transition:none; } }
+
+body { font:inherit; }
+.masthead .search { color:var(--accent); }
+#filter-toggle { float:right; margin:3px 0 2px 12px; }
+#filter-toggle::after { content:' +'; }
+#filter-toggle[aria-expanded="true"]::after { content:' −'; }
+#gallery-controls:not([hidden]) { clear:both; }
+.video-folder .intro { padding-block:7px 15px; }
+.video-folder .intro h1 { font-size:clamp(30px,3.5vw,54px); }
+.video-folder .intro .eyebrow { display:none; }
+.video-folder .lecture-map { margin-block:13px; }
