@@ -61,3 +61,14 @@ let startupError;
 browser.on('error', error => { startupError = error; });
 
 async function until(task, label, timeout = 12000) {
+  const end = performance.now() + timeout;
+  while (performance.now() < end) {
+    if (startupError) throw startupError;
+    const value = await task();
+    if (value) return value;
+    await delay(120);
+  }
+  throw new Error(`Timed out waiting for ${label}.`);
+}
+
+try {
