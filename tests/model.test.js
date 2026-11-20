@@ -44,3 +44,12 @@ test('combines scope, video, favorites, tags and search terms', () => {
 
 test('playlist order keeps missing positions with their video and sorts frames by playback time', () => {
   const a = note();
+  const b = note({ id: 'b', videoId: 'secondvid02', videoTitle: 'Lecture 2', playlistIndex: 2, time: 110 });
+  const c = note({ id: 'c', videoId: b.videoId, videoTitle: b.videoTitle, playlistIndex: null, time: 3 });
+  const d = note({ id: 'd', playlistId: '', time: 2, createdAt: 500 });
+  assert.deepEqual(sortNotes([d, b, a, c], 'playlist').map(item => item.id), ['c', 'b', 'first', 'd']);
+  assert.deepEqual(sortNotes([d, b, a, c], 'timestamp').map(item => item.id), ['d', 'c', 'first', 'b']);
+  assert.deepEqual(sortNotes([d, b, a, c], 'oldest').map(item => item.id), ['d', 'b', 'c', 'first']);
+});
+
+test('import image accepts supported raster MIME only', async () => {
