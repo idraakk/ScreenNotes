@@ -195,3 +195,16 @@ try {
   if (navigation.errorText) throw new Error(`${libraryPath} failed to load: ${navigation.errorText}`);
   const $ = selector => `document.querySelector(${JSON.stringify(selector)})`;
   const click = selector => evaluate(library, `${$(selector)}.click()`);
+  const text = selector => evaluate(library, `${$(selector)}?.textContent`);
+  const select = (selector, value) => evaluate(library,
+    `(e => { e.value = ${JSON.stringify(value)}; e.dispatchEvent(new Event('change')); })(${$(selector)})`);
+  await until(async () => (await text('#page-title')) === 'Lecture folders'
+    && (await text('.lecture-card strong')) === 'Newton’s Laws', 'default standalone folder after database upgrade');
+  await click('.lecture-card');
+  await until(async () => (await text('.card h3')) === 'Original screenshot title', 'existing screenshot after database upgrade');
+  await until(async () => (await text('.chapter-outline'))?.includes('Momentum'), 'chapter lookup for a legacy capture');
+  await click('.picture');
+  await until(() => evaluate(library, 'document.querySelector("#full-image").naturalWidth === 20'), 'existing image after upgrade');
+  assert.equal(await text('#viewer-body'), 'Original study note');
+  await click('#delete-start');
+  await click('#delete button[type="submit"]');
