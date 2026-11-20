@@ -38,3 +38,17 @@
 .results-bar { min-height:48px; }
 .banner,.topic-strip,.toolbar,.empty,.feedback,.study-note,.note-grid[data-layout="study"] .card-body { background:var(--raised); color:var(--text); border-color:var(--line); }
 .banner { margin-top:12px; }
+.banner span,.study-note h3 { color:var(--muted); }
+.topic-strip { margin-top:12px; }
+.tag,.topic-chip,.board-chip,.topic-filter[aria-pressed="true"],.segmented button[aria-pressed="true"] { color:var(--accent); background:var(--accent-soft); border-color:var(--line); }
+.empty { border-style:solid; padding-block:clamp(32px,7vw,96px); background:#efede2; }
+.lecture-map { margin:20px 0; padding:18px clamp(12px,2vw,25px); border-left:4px solid #bd9550; background:#e9ecdf; }
+.lecture-map header { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:12px; }
+.lecture-map h2 { margin:0; }
+.lecture-map small { color:var(--muted); }
+.map-row { display:grid; align-items:center; gap:12px; grid-template-columns:75px minmax(0,1fr) minmax(130px,22%); font-size:14px; }
+.map-row + .map-row { margin-top:7px; }
+.map-track { position:relative; height:28px; background:#d5d9cb; border-radius:4px; }
+.map-track button { position:absolute; height:100%; border:0; border-radius:3px; box-shadow:inset -1px 0 #fffc; padding:0; text-indent:6px; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:white; font-size:13px; }
+.map-track button[aria-pressed="true"] { outline:2px solid #21392e; outline-offset:1px; z-index:1; }
+.map-row select { min-width:0; padding:4px 8px; }
