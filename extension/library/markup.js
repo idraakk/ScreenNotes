@@ -62,3 +62,18 @@ export function markupEditor({ canvas, tool, color, text, textWrap, undo, clear,
     draw(canvas, image, stroke ? [...draft, stroke.mark] : draft);
     undo.disabled = clear.disabled = !draft.length;
   };
+  function reset() {
+    generation++;
+    image?.close();
+    image = stroke = undefined;
+    draft = [];
+    canvas.hidden = true;
+  }
+  async function open(blob, marks) {
+    reset();
+    const version = generation;
+    const bitmap = await createImageBitmap(blob);
+    if (version !== generation) { bitmap.close(); return false; }
+    image = bitmap;
+    canvas.width = image.width;
+    canvas.height = image.height;
