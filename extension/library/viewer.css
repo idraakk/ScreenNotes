@@ -101,3 +101,18 @@ body:has(#viewer[open]) { overflow: hidden; }
 .nav-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; }
 .nav-heading button { padding: 0 8px; font-size: 17px; line-height: 1.15; }
 #folders { display: grid; gap: 3px; margin-bottom: 20px; }
+#create-folder { display: flex; align-items: end; gap: 10px; padding-block: 6px 14px; }
+#create-folder label { display: grid; gap: 4px; flex: 1; min-width: 0; }
+#folder-name { background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 8px; }
+#folder-list { display: grid; gap: 6px; }
+#remove-folder { margin-block: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
+#remove-folder p, #folder-status { margin-block: 7px; }
+@media (max-width: 410px) {
+  .viewer-header { grid-template-columns: auto 1fr auto; gap: 5px; }
+  .viewer-header p { justify-self: center; }
+  .viewer-header button { padding-inline: 6px; font-size: 12px; }
+}
+@media (max-width: 690px) {
+  .sidebar nav .nav-heading h2 { display: block; margin: 0; }
+  #folders { display: flex; flex-wrap: wrap; margin: 0; }
+}
