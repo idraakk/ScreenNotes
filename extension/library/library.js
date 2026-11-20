@@ -1071,3 +1071,14 @@ refs.reset.addEventListener('click', () => {
   refs.search.focus();
 });
 refs.more.addEventListener('click', () => {
+  const previous = state.limit;
+  state.limit += pageSize;
+  render();
+  $$('.picture')[previous]?.focus();
+});
+refs.demo.addEventListener('click', () => setDemo(true));
+refs['leave-demo'].addEventListener('click', () => setDemo(false));
+refs.shortcuts.addEventListener('click', () => chrome.tabs.create({ url: 'chrome://extensions/shortcuts' }));
+for (const button of $$('[data-close]')) button.addEventListener('click', () => {
+  if (!viewerBusy && !transferBusy && !removingTopic && !folderBusy) refs[button.dataset.close].close();
+});
