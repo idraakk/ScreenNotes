@@ -289,3 +289,22 @@ try {
   // Invoke the command’s content-script message while keeping browser-level
   // keyboard routing out of the headless test.
   await cdp('Page.bringToFront', {}, lecture);
+  const tabId = await evaluate(workerSession,
+    'chrome.tabs.query({active: true, lastFocusedWindow: true}).then(([tab]) => tab.id)');
+  const contexts = [];
+  handlers.set(`${lecture}:Runtime.executionContextCreated`, event => contexts.push(event.context));
+  await cdp('Runtime.enable', {}, lecture);
+  const world = await until(async () => contexts.find(context => context.origin === origin || context.name === 'ScreenNotes'), 'extension content-script world');
+  const composer = expression => cdp('Runtime.evaluate',
+    { expression, contextId: world.id, includeCommandLineAPI: true, returnByValue: true }, lecture).then(result => {
+      if (result.exceptionDetails) throw new Error(result.result.description);
+      return result.result.value;
+    });
+  await composer("Object.defineProperty(document.querySelector('video'), 'duration', { value: 45 })");
+  const find = '(host => host && chrome.dom.openOrClosedShadowRoot(host))((document.fullscreenElement || document.documentElement).querySelector(":scope > div:last-child"))';
+  async function pressCaptureKey(code, alt = false) {
+    const key = code.slice(-1);
+    const args = { code, key, modifiers: alt ? 9 : 8, windowsVirtualKeyCode: key.charCodeAt(0) };
+    await cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...args }, lecture);
+    await cdp('Input.dispatchKeyEvent', { type: 'keyUp', ...args }, lecture);
+  }
