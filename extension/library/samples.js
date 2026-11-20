@@ -14,3 +14,19 @@ export const samples = [
   { ...calculus, label: 'Approaching a limit from both sides', body: 'The two one-sided limits must agree for the limit to exist.', tags: ['limits', 'graph'], time: 366, art: 'limit' },
   { ...calculus, label: 'Definition of continuity', body: 'Check the function value, check the limit, then compare the two.', tags: ['limits'], time: 890, art: 'continuity' }
 ].map((note, index) => {
+  const topicName = ['Kinematics', 'Equations', 'Forces', 'Friction', 'Limits', 'Continuity'][index];
+  return { duration: 1500, chapters: [
+    { time: 0, title: 'Introduction' }, { time: 240, title: note.videoTitle }, { time: 960, title: 'Worked examples' }
+  ], kind: 'frame', favorite: false, ...note, topicName, topicId: topicId(topicName),
+    serial: index % 2 + 1,
+    boardId: index < 2 ? 'demo-board' : '',
+    review: index === 0 || index === 2,
+    prompt: index === 0 ? 'What do the slope and the signed area on a velocity–time graph represent?'
+      : index === 2 ? 'Which forces act on the block, and which direction does each act?' : '',
+    id: `demo-${index}`, createdAt: 1728050400000 - index * 3600000 };
+});
+
+const images = new Map();
+
+export function sampleImage(note) {
+  if (images.has(note.id)) return images.get(note.id);
