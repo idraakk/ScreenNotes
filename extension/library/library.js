@@ -1167,3 +1167,14 @@ refs.viewer.addEventListener('cancel', event => { if (viewerBusy || document.ful
 new ResizeObserver(() => { if (refs.viewer.open) updateViewerNotes(); }).observe(refs['frame-canvas']);
 refs['viewer-notes'].addEventListener('click', toggleViewerNotes);
 refs.fullscreen.addEventListener('click', () => {
+  const transition = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  transition.catch(() => viewerError('Browser full screen is unavailable in this window.'));
+});
+document.addEventListener('fullscreenchange', () => {
+  refs.fullscreen.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
+});
+refs.previous.addEventListener('click', () => stepViewer(-1));
+refs.next.addEventListener('click', () => stepViewer(1));
+function downloadViewer(blob) {
+  const note = viewerRows().find(item => item.id === openId);
+  if (!blob || !note) return;
