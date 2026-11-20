@@ -603,3 +603,21 @@ try {
   })()`);
   const bounds = await frameBounds();
   assert.deepEqual(bounds, await evaluate(library, '({x: 0, y: 0, width: innerWidth, height: innerHeight})'));
+  const pressQ = async () => {
+    const key = { key: 'q', code: 'KeyQ', windowsVirtualKeyCode: 81 };
+    await cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...key }, library);
+    await cdp('Input.dispatchKeyEvent', { type: 'keyUp', ...key }, library);
+  };
+  await pressQ();
+  assert.equal(await evaluate(library, 'document.querySelector("#viewer-details").hidden'), false);
+  assert.deepEqual(await frameBounds(), bounds);
+  await pressQ();
+  assert.equal(await evaluate(library, 'document.querySelector("#viewer-details").hidden'), true);
+  await until(() => evaluate(library, 'document.querySelector("#full-image").getAnimations().length === 0'), 'completed slide transition');
+  const wideShot = await cdp('Page.captureScreenshot', { format: 'png' }, library);
+  await writeFile(join(output, 'full-screen-wide.png'), Buffer.from(wideShot.data, 'base64'));
+  await click('[data-close="viewer"]');
+  await click('#export-menu');
+  await evaluate(library, 'window.backupBlob = null; URL.createObjectURL = ((original) => blob => { if (blob.type === "application/json") window.backupBlob = blob; return original.call(URL, blob); })(URL.createObjectURL);');
+  await click('#backup');
+  const exported = await until(() => evaluate(library, 'window.backupBlob?.text().then(JSON.parse)'), 'advanced backup payload');
