@@ -14,3 +14,13 @@ function note(changes = {}) {
 }
 
 test('formats playback time and builds links with playlist context', () => {
+  const capture = note();
+  assert.equal(formatTime(capture.time), '1:05');
+  assert.equal(formatTime(3661), '1:01:01');
+  assert.equal(formatTime(-50), '0:00');
+  assert.equal(watchUrl(capture), 'https://www.youtube.com/watch?v=firstvideo1&list=PL-course&index=10&t=65');
+  assert.equal(watchUrl(note({ playlistId: '' })), 'https://www.youtube.com/watch?v=firstvideo1&t=65');
+});
+
+test('normalizes note fields and rejects malformed backup source information', () => {
+  assert.deepEqual(parseTags([' #Physics ', 'physics', 'EXAM', '', null]), ['Physics', 'EXAM']);
