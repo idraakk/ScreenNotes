@@ -76,3 +76,18 @@ export function sampleImage(note) {
     arrow(125, 422, 530, 422, fg);
     arrow(125, 422, 125, 175, fg);
     if (note.art === 'graph') {
+      ink.fillStyle = '#8df3c43a';
+      ink.beginPath();
+      for (const [x, y] of [[126, 420], [126, 374], [455, 213], [455, 420]]) ink.lineTo(x, y);
+      ink.fill();
+      line([[126, 374], [455, 213]]);
+      text('velocity', 55, 168, 21);
+      text('time', 514, 448, 21);
+      text('slope = Δv / Δt', 559, 278, 30, accent);
+      text('area = displacement', 559, 320, 27);
+    } else {
+      line([[131, 387], [219, 320], [313, 275], [414, 235], [503, 169]]);
+      ink.beginPath();
+      ink.fillStyle = '#193833';
+      ink.arc(313, 275, 10, 0, 2 * Math.PI);
+      ink.fill();
