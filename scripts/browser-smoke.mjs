@@ -183,3 +183,15 @@ try {
     const watchPage = '<script>var ytInitialPlayerResponse = ' + JSON.stringify({ videoDetails: {
       videoId: requestUrl.searchParams.get('v'), lengthSeconds: '180', shortDescription: '0:00 Overview\n1:00 Momentum\n2:00 Energy'
     } }) + ';</script>';
+    const isPlaylist = requestUrl.hostname === 'www.youtube.com';
+    cdp('Fetch.fulfillRequest', { requestId: request.requestId, responseCode: 200,
+      responseHeaders: [{ name: 'Content-Type', value: isPlaylist ? 'text/html' : 'image/png' }],
+      body: isPlaylist ? Buffer.from(requestUrl.pathname === '/watch' ? watchPage : playlistDocument).toString('base64') : thumbnail }, library).catch(console.error);
+  });
+  await cdp('Runtime.enable', {}, library);
+  await cdp('Fetch.enable', { patterns: [{ urlPattern: 'https://i.ytimg.com/vi/*' },
+    { urlPattern: 'https://yt3.googleusercontent.com/*' }, { urlPattern: 'https://www.youtube.com/playlist?list=*' }, { urlPattern: 'https://www.youtube.com/watch?v=*' }] }, library);
+  const navigation = await cdp('Page.navigate', { url: libraryPath }, library);
+  if (navigation.errorText) throw new Error(`${libraryPath} failed to load: ${navigation.errorText}`);
+  const $ = selector => `document.querySelector(${JSON.stringify(selector)})`;
+  const click = selector => evaluate(library, `${$(selector)}.click()`);
