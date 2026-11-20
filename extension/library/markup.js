@@ -108,3 +108,17 @@ export function markupEditor({ canvas, tool, color, text, textWrap, undo, clear,
     stroke.mark.points.push(point(event));
     repaint();
   });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(type, event => {
+    if (stroke?.id !== event.pointerId) return;
+    if (type === 'pointerup') draft.push(stroke.mark);
+    stroke = undefined;
+    repaint();
+  });
+  tool.addEventListener('change', () => {
+    textWrap.hidden = tool.value !== 'text';
+    if (!textWrap.hidden) text.focus();
+  });
+  undo.addEventListener('click', () => { draft.pop(); repaint(); });
+  clear.addEventListener('click', () => { draft = []; repaint(); });
+  return { open, reset, value: () => normalizeMarks(draft) };
+}
