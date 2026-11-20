@@ -308,3 +308,22 @@ try {
     await cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...args }, lecture);
     await cdp('Input.dispatchKeyEvent', { type: 'keyUp', ...args }, lecture);
   }
+  async function openCapture(mode) {
+    const sent = await evaluate(workerSession,
+      `chrome.tabs.sendMessage(${tabId}, { type: 'start-capture', mode: '${mode}' })`);
+    assert.equal(sent, true);
+    await until(() => composer(`!!${find}?.querySelector('form')`), 'capture editor');
+  }
+  await evaluate(lecture, 'const searchField = document.createElement("input"); document.body.prepend(searchField); searchField.focus()');
+  await pressCaptureKey('KeyS');
+  assert.equal(await composer(`!!${find}?.querySelector('form')`), false);
+  await evaluate(lecture, 'searchField.remove(); window.focus()');
+  await evaluate(lecture, 'document.querySelector("#movie_player").requestFullscreen()', true);
+  await until(() => evaluate(lecture, '!!document.fullscreenElement'), 'fullscreen YouTube player');
+  await pressCaptureKey('KeyU');
+  await until(() => composer(`!!${find}?.querySelector('.coords:not([hidden])')`), 'keyboard snip in fullscreen player');
+  await composer(`${find}.querySelector('header button').click()`);
+  await evaluate(lecture, 'document.exitFullscreen()');
+  await pressCaptureKey('KeyS', true);
+  await until(() => composer(`!!${find}?.querySelector('form')`), 'modified shortcut routed to capture editor');
+  await composer(`${find}.querySelector('header button').click()`);
