@@ -28,3 +28,34 @@ To update an unpacked installation, replace the files inside the folder Chrome a
 - The viewer scales the complete photo to the full screen, including the area behind the arrows, and keeps its original proportions. Press **Q** or select **Notes & tools** to show or hide notes. Notes open in the free area when it is large enough and use an overlay elsewhere. Use the side chevrons or arrow keys to navigate. **Mark up image** adds pen, highlighter, or text marks with undo.
 - Use **Review later** for material to revisit. A **Recall question** can be added at capture time or in **Edit note**. **Start recall** quizzes the captures with questions in your current view and reveals each frame and study note on demand.
 
+Select **Topic labels** in the top navigation to browse labeled captures grouped by topic. The topic chips also work inside a playlist or single video, and **Sort by** and **Group by** both support topic labels. Topics can be reused across lectures. Deleting a label in the capture editor or through **Manage labels** removes it from the picker and unlabels every capture that used it. Their screenshots, study notes, and titles are kept.
+
+**Explore sample notes** opens an example library with original study diagrams. Your captures stay separate from the examples.
+
+## Storage and exports
+
+ScreenNotes stores captures, capture thumbnails, notes, markup, folders, and frame history in IndexedDB in your Chrome profile. Lecture folders request public YouTube thumbnails and read public playlist pages to find their covers. Video folders show local captures behind the official video thumbnail. Playlist folders show other video thumbnails behind the official playlist cover. If YouTube does not return a public cover, ScreenNotes uses a saved video’s thumbnail or a local capture. Captures and annotations stay on your device. **Export & import** downloads a JSON backup with that material or restores missing notes while preserving existing entries. Backups from earlier releases still import. **Print notes** prints the current filtered selection and its markup, including notes beyond the on-screen page, and Chrome’s print dialog can save it as a PDF.
+
+Back up your library before uninstalling the extension or moving to another profile. The extension needs the video to be loaded. It reads playlist details from the current YouTube URL and page. When the playlist name or position is unavailable, it falls back to the playlist ID or video title ordering. If direct frame capture fails, ScreenNotes tries to crop the visible player from the active tab. This fallback can include player controls, and protected videos may prevent usable captures. The snip feature crops the video frame.
+
+## Development
+
+```text
+npm run check
+```
+
+The check runs ten tests covering timestamps, playlist and capture ordering, the folder hierarchy, playlist cover selection, combined filters, topic labels, annotation normalization, image format validation, and photo-first layout. It also validates the manifest’s file references and checks JavaScript syntax. See [Research and design](RESEARCH.md) for the implementation decisions and sources.
+
+To run the browser smoke test with Node.js 24 and an installed Chromium browser that supports loading unpacked extensions from the command line:
+
+```text
+node scripts/browser-smoke.mjs "path/to/chromium"
+```
+
+The smoke test uses a temporary browser profile and a synthetic YouTube lecture. It exercises the capture editor, image storage, library, and backup restore through the running extension.
+
+## Lecture map
+
+Open a video folder to see when you began capturing each topic. Each screenshot occupies an equal share of the topic strip, in playback order. Adjacent captures with the same topic share a band. The chapter strip uses video duration. Select a band or use its timestamp menu to filter captures. Each topic shows its total screenshot count. When no chapters were stored at capture time, ScreenNotes checks the public YouTube watch page. The colored chapter bands span their playback intervals. Expand the chapter index for start times, durations and screenshot counts, including chapters with zero captures. You can combine a chapter with a topic. **Clear filters** restores the gallery. Older videos use the last saved timestamp as the end of the map until a new capture supplies the video length. **Filters & layout** opens sorting, grouping, tags and card size. **Folder index** in the top navigation holds custom folders, playlists and keyboard shortcuts.
+
+**Revise video** opens all captures from that video folder in playback order. Enter reveals a question’s screenshot, advances to the next capture, and finishes the session at the last frame. Captures without questions open directly. F toggles browser full screen. Escape leaves full screen. Browser Back closes the viewer and returns to the gallery.
