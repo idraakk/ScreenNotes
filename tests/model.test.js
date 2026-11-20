@@ -24,3 +24,14 @@ test('formats playback time and builds links with playlist context', () => {
 
 test('normalizes note fields and rejects malformed backup source information', () => {
   assert.deepEqual(parseTags([' #Physics ', 'physics', 'EXAM', '', null]), ['Physics', 'EXAM']);
+  assert.equal(note({ playlistIndex: -2 }).playlistIndex, null);
+  assert.equal(note({ playlistId: 'https://bad.example' }).playlistId, '');
+  assert.throws(() => note({ videoId: 'https://bad.example' }), /invalid source/);
+  assert.throws(() => note({ time: Infinity }), /invalid source/);
+  assert.throws(() => note({ createdAt: -1 }), /invalid source/);
+});
+
+test('combines scope, video, favorites, tags and search terms', () => {
+  const a = note({ favorite: true });
+  const b = note({ id: 'second', playlistId: 'PL-other' });
+  const c = note({ id: 'third', playlistId: '', favorite: true });
