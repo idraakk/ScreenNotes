@@ -219,3 +219,16 @@ try {
   await cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false }, library);
   await until(() => evaluate(library, 'document.querySelectorAll(".lecture-cover img").length === 2 && [...document.querySelectorAll(".lecture-cover img")].every(img => img.complete && img.naturalWidth)'), 'stacked playlist cover images');
   await until(() => evaluate(library, 'document.querySelector("#feedback").hidden'), 'dismissed library status');
+  const folderShot = await cdp('Page.captureScreenshot', { format: 'png' }, library);
+  await writeFile(join(output, 'lecture-folders.png'), Buffer.from(folderShot.data, 'base64'));
+  await click('.lecture-card[data-source-id="demo-physics"]');
+  assert.deepEqual(await evaluate(library, '[...document.querySelectorAll(".lecture-index")].map(node => node.textContent)'), ['#1', '#2']);
+  await until(() => evaluate(library, '[...document.querySelectorAll(".lecture-layer")].some(img => img.src.startsWith("blob:"))'), 'capture thumbnails behind the video cover');
+  const videoFoldersShot = await cdp('Page.captureScreenshot', { format: 'png' }, library);
+  await writeFile(join(output, 'video-folders.png'), Buffer.from(videoFoldersShot.data, 'base64'));
+  await click('.lecture-card[data-folder-kind="video"]:nth-child(2)');
+  assert.equal(await text('#page-title'), 'Newton’s laws of motion');
+  assert.equal(await text('#result-count'), '2 notes · 1 video');
+  assert.match(await text('.picture .stamp'), /^#1/);
+  assert.equal(await evaluate(library, '!!document.querySelector(".card-meta")'), false);
+  assert.equal(await evaluate(library, 'document.querySelectorAll("#lecture-map .map-track").length'), 2);
