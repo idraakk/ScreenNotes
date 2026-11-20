@@ -276,3 +276,16 @@ try {
   await click('[data-collection="all"]');
   await until(() => evaluate(library, '[...document.querySelectorAll(".picture img")].every(img => img.complete && img.naturalWidth)'), 'demo card images');
   await until(() => evaluate(library, 'document.querySelector("#feedback").hidden'), 'dismissed library status');
+  const screenshot = await cdp('Page.captureScreenshot', { format: 'png' }, library);
+  await writeFile(join(output, 'library-demo.png'), Buffer.from(screenshot.data, 'base64'));
+  await cdp('Emulation.setDeviceMetricsOverride', { width: 380, height: 820, deviceScaleFactor: 1, mobile: false }, library);
+  assert.ok(await evaluate(library, 'document.documentElement.scrollWidth === document.documentElement.clientWidth'));
+  const mobile = await cdp('Page.captureScreenshot', { format: 'png' }, library);
+  await writeFile(join(output, 'library-mobile.png'), Buffer.from(mobile.data, 'base64'));
+  await cdp('Emulation.clearDeviceMetricsOverride', {}, library);
+  await click('#leave-demo');
+  await click('[data-collection="all"]');
+
+  // Invoke the command’s content-script message while keeping browser-level
+  // keyboard routing out of the headless test.
+  await cdp('Page.bringToFront', {}, lecture);
