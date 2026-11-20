@@ -1257,3 +1257,15 @@ refs['edit-start'].addEventListener('click', () => {
   refs['edit-body'].value = note.body;
   refs['edit-prompt'].value = note.prompt || '';
   refs['edit-folder'].value = note.folderName || '';
+  const related = library.filter(item => item.videoId === note.videoId && item.id !== note.id)
+    .sort((a, b) => a.serial - b.serial);
+  refs['link-board-wrap'].hidden = !related.length;
+  replaceOptions(refs['link-board'], 'Keep current grouping',
+    related.map(item => [item.id, `#${item.serial} · ${title(item)}`]), '');
+  refs['unlink-wrap'].hidden = !note.boardId;
+  refs['unlink-board'].checked = false;
+  refs['edit-tags'].value = note.tags.join(', ');
+  refs.edit.hidden = false;
+  refs['edit-topic'].focus();
+});
+refs['edit-cancel'].addEventListener('click', () => { if (!viewerBusy) { refs.edit.hidden = true; refs['edit-start'].focus(); } });
