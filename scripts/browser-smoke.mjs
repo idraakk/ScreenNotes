@@ -140,3 +140,17 @@ try {
     await new Promise((resolve, reject) => {
       const request = indexedDB.open('screennotes', 1);
       request.onupgradeneeded = () => {
+        const db = request.result;
+        const original = {id:'pre-topic-capture', blob:image};
+        db.createObjectStore('images', {keyPath:'id'}).add(original);
+        db.createObjectStore('previews', {keyPath:'id'}).add(original);
+        db.createObjectStore('notes', {keyPath:'id'}).add({
+          id: original.id, videoId:'physics0011', videoTitle:'Newton’s Laws', label:'Original screenshot title',
+          body:'Original study note', tags:[], favorite:false, playlistId:'', time:5, createdAt:Date.now(), kind:'frame'
+        });
+      };
+      request.onsuccess = () => {request.result.close(); resolve();};
+      request.onerror = () => reject(request.error);
+    });
+  })().catch(error => {throw new Error(error.name + ': ' + error.message);})`);
+  const { targetId: lectureId } = await cdp('Target.createTarget', { url: 'about:blank' });
