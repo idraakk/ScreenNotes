@@ -110,3 +110,15 @@ export function sampleImage(note) {
     text('f', 180, 307, 28);
     text('ΣF = ma', 647, 242, 39, accent);
   } else {
+    const formulas = {
+      formula: ['v = u + at', 's = ut + ½at²', 'v² = u² + 2as'],
+      friction: ['0 ≤ fₛ ≤ μₛN', 'fₖ = μₖN', 'Friction opposes relative sliding.'],
+      continuity: ['f(a) exists', 'lim f(x) exists as x → a', 'lim f(x) = f(a)']
+    };
+    for (const [index, formula] of formulas[note.art].entries()) text(formula, 76, 220 + index * 85, 45, index ? fg : accent);
+  }
+  const pending = new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.91));
+  images.set(note.id, pending);
+  return pending;
+}
+
