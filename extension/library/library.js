@@ -1189,3 +1189,13 @@ refs['version-restore'].addEventListener('click', () => {
   if (version) editViewer(id => restoreRevision(id, version.id), 'Frame restored. The newer frame is in history.', refs['version-restore']);
 });
 refs.revise.addEventListener('click', () => {
+  const first = sortNotes(filterNotes(state.demo ? sampleNotes : library, { playlist: state.playlist, video: state.video }), 'timestamp')[0];
+  if (first) openViewer(first.id, false, true);
+});
+refs.advance.addEventListener('click', () => {
+  if (viewerBusy || !refs.edit.hidden || !refs.delete.hidden || !refs['mark-tools'].hidden) return;
+  if (recallHidden) showRecall(false);
+  else if (openId === revisionQueue?.at(-1)?.id) refs.viewer.close();
+  else stepViewer(1);
+});
+refs.quiz.addEventListener('click', () => {
