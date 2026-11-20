@@ -30,3 +30,17 @@ const images = new Map();
 
 export function sampleImage(note) {
   if (images.has(note.id)) return images.get(note.id);
+  const canvas = document.createElement('canvas');
+  canvas.width = 900;
+  canvas.height = 506;
+  const ink = canvas.getContext('2d');
+  const light = ['formula', 'friction', 'continuity'].includes(note.art);
+  const fg = light ? '#263750' : '#e6f8ec';
+  const accent = light ? '#335ab1' : '#81e4bc';
+  const gradient = ink.createLinearGradient(0, 0, 900, 506);
+  gradient.addColorStop(0, light ? '#fcf6e9' : '#21443c');
+  gradient.addColorStop(1, light ? '#e7e8f4' : '#10252a');
+  ink.fillStyle = gradient;
+  ink.fillRect(0, 0, 900, 506);
+  ink.strokeStyle = light ? '#172d5911' : '#d9ffe717';
+  for (let x = 24; x < 900; x += 28) ink.strokeRect(x, 0, 0.2, 506);
