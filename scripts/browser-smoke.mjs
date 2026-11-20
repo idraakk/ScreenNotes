@@ -549,3 +549,19 @@ try {
     await until(() => composer(`! ${find}.querySelector('.earlier img').hidden`), 'earlier screenshot preview');
     if (mode === 'replace') {
       await cdp('Emulation.setDeviceMetricsOverride', { width: 1400, height: 920, deviceScaleFactor: 1, mobile: false }, lecture);
+      const comparison = await cdp('Page.captureScreenshot', { format: 'png' }, lecture);
+      await writeFile(join(output, 'board-update.png'), Buffer.from(comparison.data, 'base64'));
+      await cdp('Emulation.clearDeviceMetricsOverride', {}, lecture);
+    }
+    await composer(`${find}.querySelector('form').requestSubmit()`);
+    await until(() => composer(`!${find}?.querySelector('form')`), 'capture completed');
+  }
+  await saveUsingEarlier('series', 'Complete force diagram');
+  await saveUsingEarlier('replace', '');
+  await cdp('Page.bringToFront', {}, library);
+  await until(async () => (await text('#result-count')) === '5 notes · 1 video', 'replace preserved count');
+  await select('#group', 'board');
+  const series = await evaluate(library, `[...document.querySelectorAll('.group')].find(group => group.querySelector('h2').textContent === 'Edited crop')?.querySelectorAll('.card').length`);
+  assert.equal(series, 2);
+  await click('.picture[aria-label="View Edited crop"]');
+  await until(() => evaluate(library, 'document.querySelector("#full-image").naturalWidth === 640'), 'updated image');
