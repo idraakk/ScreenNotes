@@ -46,3 +46,18 @@ function draw() {
 }
 draw();
 recorder.start();
+const frames = setInterval(draw, 40);
+setTimeout(() => {clearInterval(frames); recorder.stop();}, 500);
+</script>`;
+
+const browser = spawn(executable, [
+  '--headless=new', '--disable-gpu', '--no-first-run', '--disable-background-networking',
+  '--disable-features=EdgeExtensionsDeveloperModeWarning',
+  '--remote-debugging-port=0', '--enable-unsafe-extension-debugging',
+  `--user-data-dir=${profile}`, `--load-extension=${extension}`, 'about:blank'
+], { stdio: 'ignore', windowsHide: true });
+let socket;
+let startupError;
+browser.on('error', error => { startupError = error; });
+
+async function until(task, label, timeout = 12000) {
