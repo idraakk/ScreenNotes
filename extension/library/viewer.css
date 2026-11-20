@@ -86,3 +86,18 @@ body:has(#viewer[open]) { overflow: hidden; }
 #mark-tools { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px;
   background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
 .mark-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+#version-actions { display: grid; gap: 8px; margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+#mark-tools label { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+#mark-text { width: 70%; background: var(--bg); padding: 8px; border: 1px solid var(--line); border-radius: 6px; }
+#mark-status { color: var(--muted); font-size: 14px; flex-basis: 100%; }
+#version-list { margin-top: 15px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
+#version-list summary { cursor: pointer; }
+#version-count { color: var(--muted); margin-left: 5px; }
+#versions { display: flex; gap: 6px; flex-wrap: wrap; padding-top: 7px; }
+#version-label { color: var(--accent); }
+#edit #unlink-wrap { display: flex; align-items: center; gap: 7px; }
+#edit #unlink-board { width: auto; }
+#edit select { max-width: 100%; }
+.nav-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; }
+.nav-heading button { padding: 0 8px; font-size: 17px; line-height: 1.15; }
+#folders { display: grid; gap: 3px; margin-bottom: 20px; }
