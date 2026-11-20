@@ -338,3 +338,13 @@ try {
       await until(() => composer(`!!${find}?.querySelector('form')`), `keyboard ${mode} in windowed player`);
       assert.equal(await composer(`!${find}.querySelector('.coords').hidden`), mode === 'snip');
     } else await openCapture(mode);
+    assert.equal(await composer(`${find}.querySelector('#sn-topic').value`), preselected);
+    assert.ok(await composer(`${find}.querySelector('.capture-options').open`));
+    if (mode === 'snip') {
+      assert.ok(await composer(`[...${find}.querySelectorAll('.tag-choices button')].some(button => button.textContent.endsWith('Midterm review'))`));
+    }
+    if (mode === 'snip') {
+      await until(() => composer(`${find}.querySelector('img').naturalWidth === 640`), 'video-only preview width');
+      assert.ok(await composer(`${find}.querySelector('footer button').getBoundingClientRect().bottom < innerHeight`));
+      await cdp('Emulation.setDeviceMetricsOverride', { width: 1200, height: 900, deviceScaleFactor: 1, mobile: false }, lecture);
+      assert.ok(await composer(`(() => {
