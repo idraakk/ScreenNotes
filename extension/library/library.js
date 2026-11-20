@@ -1307,3 +1307,18 @@ document.addEventListener('keydown', event => {
   if (refs.viewer.open) {
     if (event.key === 'Escape' && document.fullscreenElement) {
       event.preventDefault();
+      document.exitFullscreen().catch(() => {});
+      return;
+    }
+    if (event.key.toLowerCase() === 'f' && !event.repeat) {
+      event.preventDefault();
+      refs.fullscreen.click();
+      return;
+    }
+    if (revisionQueue && event.key === 'Enter' && (event.target === refs.advance || event.target === refs.viewer
+      || event.target === document.body || event.target === refs.reveal)) {
+      event.preventDefault();
+      if (!event.repeat) refs.advance.click();
+      return;
+    }
+    if (event.key.toLowerCase() === 'q' && !event.repeat && !event.isComposing && !refs['viewer-notes'].disabled) {
