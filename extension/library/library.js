@@ -1269,3 +1269,16 @@ refs['edit-start'].addEventListener('click', () => {
   refs['edit-topic'].focus();
 });
 refs['edit-cancel'].addEventListener('click', () => { if (!viewerBusy) { refs.edit.hidden = true; refs['edit-start'].focus(); } });
+refs.edit.addEventListener('submit', event => {
+  event.preventDefault();
+  editViewer(id => updateNote(id, { label: refs['edit-label'].value, topic: refs['edit-topic'].value, body: refs['edit-body'].value,
+    prompt: refs['edit-prompt'].value, folder: refs['edit-folder'].value, unlinkBoard: refs['unlink-board'].checked,
+    boardTarget: refs['link-board'].value,
+    tags: refs['edit-tags'].value.split(',') }), 'Note updated.');
+});
+refs['delete-start'].addEventListener('click', () => {
+  if (viewerBusy || !refs['mark-tools'].hidden) return;
+  refs.edit.hidden = true;
+  refs.delete.hidden = false;
+  refs['delete-cancel'].focus();
+});
