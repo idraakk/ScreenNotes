@@ -1115,3 +1115,13 @@ refs['remove-folder'].addEventListener('submit', async event => {
     refs['remove-folder'].hidden = true;
     await refresh();
     refs['folder-status'].textContent = 'Folder removed. Its screenshots are still in your library.';
+    chrome.runtime.sendMessage({ type: 'library-updated' }).catch(() => {});
+  } catch (error) { refs['folder-status'].textContent = error.message; }
+  finally { folderBusy = false; }
+});
+refs['manage-topics'].addEventListener('click', () => {
+  refs['remove-topic'].hidden = true;
+  refs['manage-status'].textContent = '';
+  renderTopicManager();
+  refs['topic-manager'].showModal();
+});
