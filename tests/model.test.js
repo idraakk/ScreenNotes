@@ -73,3 +73,18 @@ test('topic labels normalize for reuse and combine with other filters', () => {
 });
 
 test('indexes captures by number and validates saved markup coordinates', () => {
+  const early = note({ serial: 3, time: 105, folderId: 'exam', review: true, prompt: 'Explain the slope' });
+  const later = note({ id: 'later', serial: 6, time: 12, folderId: 'exam' });
+  assert.deepEqual(sortNotes([later, early], 'serial'), [early, later]);
+  assert.deepEqual(filterNotes([later, early], { folder: 'exam', review: true, query: '#3 slope' }), [early]);
+  assert.deepEqual(normalizeMarks([
+    { kind: 'highlight', points: [[0.2, 0.8], [-0.1, 1]], color: '#0000ff' },
+    { kind: 'text', at: [1, 0], text: ' board ', color: 'bad' },
+    { kind: 'pen', points: [[2, 2]] }
+  ]), [
+    { kind: 'highlight', points: [[0.2, 0.8]], color: '#0000ff' },
+    { kind: 'text', at: [1, 0], text: 'board', color: '#ffdb72' }
+  ]);
+});
+
+test('fits photos before placing notes in the space the image leaves', () => {
