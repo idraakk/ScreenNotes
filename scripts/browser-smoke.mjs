@@ -637,3 +637,14 @@ try {
   await evaluate(library, `(() => {
     const transfer = new DataTransfer();
     transfer.items.add(new File([window.backupBlob], 'advanced-backup.json', {type: 'application/json'}));
+    const input = document.querySelector('#import-file');
+    input.files = transfer.files;
+    input.dispatchEvent(new Event('change'));
+  })()`);
+  await until(async () => (await text('#transfer-status')).includes('Imported 1 note. Kept 4 existing notes.'), 'advanced backup restored');
+  await click('[data-close="transfer"]');
+  await click('.picture[aria-label="View Edited crop"]');
+  await until(() => evaluate(library, '!document.querySelector("#download-original").hidden && !document.querySelector("#version-list").hidden'),
+    'restored markup and frame history');
+  assert.equal((await text('#viewer-source')).split(' · ')[0], originalSerial);
+  const { targetId: popupId } = await cdp('Target.createTarget', { url: origin + '/popup/index.html' });
