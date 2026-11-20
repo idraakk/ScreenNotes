@@ -119,3 +119,11 @@ try {
   const attach = async targetId => (await cdp('Target.attachToTarget', { targetId, flatten: true })).sessionId;
   const worker = await until(async () => {
     for (const target of (await targets()).filter(item => item.type === 'service_worker' && item.url.endsWith('/background.js'))) {
+      const session = await attach(target.targetId);
+      if (await evaluate(session, 'globalThis.chrome?.runtime?.getManifest()?.name') === 'ScreenNotes') {
+        return { ...target, session };
+      }
+      await cdp('Target.detachFromTarget', { sessionId: session });
+    }
+  }, 'ScreenNotes service worker');
+  const workerSession = worker.session;
