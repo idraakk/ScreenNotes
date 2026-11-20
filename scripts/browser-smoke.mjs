@@ -621,3 +621,19 @@ try {
   await evaluate(library, 'window.backupBlob = null; URL.createObjectURL = ((original) => blob => { if (blob.type === "application/json") window.backupBlob = blob; return original.call(URL, blob); })(URL.createObjectURL);');
   await click('#backup');
   const exported = await until(() => evaluate(library, 'window.backupBlob?.text().then(JSON.parse)'), 'advanced backup payload');
+  const board = exported.entries.find(entry => entry.note.label === 'Edited crop');
+  assert.ok(board.note.boardId);
+  assert.equal(board.note.marks[0].text, 'Check the units');
+  assert.equal(board.note.marks[1].kind, 'pen');
+  assert.ok(board.note.marks[1].points.length > 1);
+  assert.equal(board.versions.length, 1);
+  assert.deepEqual(exported.folders, ['Exam week']);
+  await click('[data-close="transfer"]');
+  await click('.picture[aria-label="View Edited crop"]');
+  await click('#delete-start');
+  await click('#delete button[type="submit"]');
+  await until(async () => (await text('#result-count')) === '1 note · 1 video', 'capture removed before round-trip');
+  await click('#export-menu');
+  await evaluate(library, `(() => {
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([window.backupBlob], 'advanced-backup.json', {type: 'application/json'}));
