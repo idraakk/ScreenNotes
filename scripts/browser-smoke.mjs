@@ -72,3 +72,15 @@ async function until(task, label, timeout = 12000) {
 }
 
 try {
+  const endpoint = await until(async () => {
+    const content = await readFile(join(profile, 'DevToolsActivePort'), 'utf8').catch(() => '');
+    const [port, path] = content.trim().split(/\r?\n/);
+    return port && path && `ws://127.0.0.1:${port}${path}`;
+  }, 'browser debugging socket');
+  socket = new WebSocket(endpoint);
+  await new Promise((resolve, reject) => {
+    socket.addEventListener('open', resolve, { once: true });
+    socket.addEventListener('error', () => reject(new Error('Could not connect to the local browser.')), { once: true });
+  });
+  const pending = new Map();
+  const handlers = new Map();
