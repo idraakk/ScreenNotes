@@ -1294,3 +1294,16 @@ refs['export-menu'].addEventListener('click', () => {
 });
 refs.transfer.addEventListener('cancel', event => { if (transferBusy) event.preventDefault(); });
 refs.backup.addEventListener('click', () => transfer(backup));
+refs.import.addEventListener('click', () => refs['import-file'].click());
+refs['import-file'].addEventListener('change', () => {
+  const [file] = refs['import-file'].files;
+  refs['import-file'].value = '';
+  if (file) transfer(() => restore(file));
+});
+refs.print.addEventListener('click', () => transfer(printView));
+window.addEventListener('afterprint', cleanPrint);
+document.addEventListener('keydown', event => {
+  if (event.target.closest?.('input, select, textarea, [contenteditable]') || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (refs.viewer.open) {
+    if (event.key === 'Escape' && document.fullscreenElement) {
+      event.preventDefault();
