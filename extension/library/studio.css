@@ -1,0 +1,13 @@
+/* Reading room */
+.app { display:block; }
+.masthead,.view-nav,.workspace { --gutter:clamp(18px,5vw,96px); padding-inline:max(var(--gutter),calc((100% - 1512px)/2)); }
+.masthead { display:flex; justify-content:space-between; gap:18px; align-items:center; padding-block:16px; background:#203e32; color:#fff9e8; border-bottom:3px solid #cfa45b; }
+.wordmark { display:inline-flex; align-items:center; gap:10px; color:inherit; font:500 30px/1 Georgia,serif; letter-spacing:-1.1px; }
+.masthead .search { background:#f9f8ef; }
+.masthead #export-menu { background:transparent; color:#fff9e8; border-color:#718777; }
+.view-nav { display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--surface); border-bottom:1px solid var(--line); }
+#collections { display:flex; gap:clamp(2px,1vw,18px); margin:0; flex-wrap:nowrap; overflow-x:auto; }
+#collections .nav-item { width:auto; border:0; border-radius:0; border-bottom:3px solid transparent; padding:15px 5px 12px; white-space:nowrap; gap:7px; font-size:15px; }
+.nav-item[aria-current="true"],#collections .nav-item[aria-current="true"] { color:var(--accent); background:transparent; border-bottom-color:var(--accent); font-weight:650; }
+.nav-item .nav-icon { background:transparent; color:inherit; flex:0 0 18px; }
+.nav-icon svg { width:18px; height:18px; }
