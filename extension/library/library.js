@@ -1057,3 +1057,17 @@ for (const key of ['size', 'sort', 'group']) refs[key].addEventListener('change'
   applySetting(key, refs[key].value);
   redraw();
 });
+for (const button of $$('button[data-layout]')) button.addEventListener('click', () => {
+  applySetting('layout', button.dataset.layout);
+  redraw();
+});
+refs.reset.addEventListener('click', () => {
+  state.chapter = null;
+  state.tag = state.query = refs.search.value = '';
+  if (!state.lectureFolders) state.video = '';
+  state.board = '';
+  state.topic = state.topicView ? 'labeled' : '';
+  redraw();
+  refs.search.focus();
+});
+refs.more.addEventListener('click', () => {
