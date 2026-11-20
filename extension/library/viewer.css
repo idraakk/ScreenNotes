@@ -1,0 +1,14 @@
+body:has(#viewer[open]) { overflow: hidden; }
+#viewer {
+  color-scheme: dark;
+  --bg: #15221b;
+  --surface: #203027;
+  --raised: #304437;
+  --line: #526454;
+  --text: #fbf8ec;
+  --muted: #c8cec2;
+  --accent: #dbcb92;
+  --accent-ink: #243227;
+  --danger: #ffb5b7;
+  inset: 0;
+  position: fixed;
