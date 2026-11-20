@@ -134,3 +134,17 @@ test('uses YouTube playlist art and finds related playlist videos', () => {
 import { parseWatchChapters } from '../extension/library/youtube-chapters.js';
 
 test('reads public automatic chapters and falls back to creator timestamps', () => {
+  const videoId = 'physics0011';
+  const details = { videoId, lengthSeconds: '90', shortDescription: '00:00 Intro\n00:25 Forces\n01:05 Review' };
+  const player = '<script>var ytInitialPlayerResponse = ' + JSON.stringify({ videoDetails: details }) + ';</script>';
+  const markersMap = [{ key: 'AUTO_CHAPTERS', value: { chapters: [0, 30000].map((time, i) => ({
+    chapterRenderer: { timeRangeStartMillis: time, title: { simpleText: 'Part ' + i } }
+  })) } }];
+  const overlay = { decoratedPlayerBarRenderer: { decoratedPlayerBarRenderer: {
+    playerBar: { multiMarkersPlayerBarRenderer: { markersMap } } } } };
+  const initial = { playerOverlays: { playerOverlayRenderer: overlay } };
+  assert.equal(parseWatchChapters(player, videoId).chapters[2].time, 65);
+  assert.equal(parseWatchChapters(player + '<script>var ytInitialData = ' + JSON.stringify(initial)
+    + ';</script>', videoId).chapters[1].time, 30);
+  assert.throws(() => parseWatchChapters(player, 'another-id'));
+});
