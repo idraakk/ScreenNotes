@@ -265,3 +265,14 @@ try {
   await until(() => evaluate(library, '!document.querySelector("#viewer").open'), 'Back closes viewer');
   assert.equal(await text('#page-title'), 'Newton’s laws of motion');
   await evaluate(library, "document.querySelector('#lecture-map .chapter-outline').open = true");
+  const mapShot = await cdp('Page.captureScreenshot', {}, library);
+  await writeFile(join(output, 'lecture-map.png'), Buffer.from(mapShot.data, 'base64'));
+  await click('#folder-back');
+  await until(async () => (await text('#page-title')) === 'Physics for Class 11th', 'Back button returns to playlist');
+  await evaluate(library, 'history.back()');
+  await until(async () => (await text('#page-title')) === 'Lecture folders', 'browser Back returns to folder overview');
+  await evaluate(library, 'history.forward()');
+  await until(async () => (await text('#page-title')) === 'Physics for Class 11th', 'browser Forward restores original folder');
+  await click('[data-collection="all"]');
+  await until(() => evaluate(library, '[...document.querySelectorAll(".picture img")].every(img => img.complete && img.naturalWidth)'), 'demo card images');
+  await until(() => evaluate(library, 'document.querySelector("#feedback").hidden'), 'dismissed library status');
