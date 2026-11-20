@@ -1199,3 +1199,12 @@ refs.advance.addEventListener('click', () => {
   else stepViewer(1);
 });
 refs.quiz.addEventListener('click', () => {
+  const first = rows.find(note => note.prompt);
+  if (first) openViewer(first.id, true);
+});
+refs['recall-toggle'].addEventListener('click', () => showRecall(true));
+refs.reveal.addEventListener('click', () => {
+  showRecall(false);
+  (refs['viewer-details'].hidden ? refs['viewer-notes'] : refs['recall-toggle']).focus();
+});
+refs['review-toggle'].addEventListener('click', () => {
