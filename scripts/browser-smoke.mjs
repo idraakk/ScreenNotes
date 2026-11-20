@@ -154,3 +154,20 @@ try {
     });
   })().catch(error => {throw new Error(error.name + ': ' + error.message);})`);
   const { targetId: lectureId } = await cdp('Target.createTarget', { url: 'about:blank' });
+  const lecture = await attach(lectureId);
+  handlers.set(`${lecture}:Fetch.requestPaused`, request => {
+    cdp('Fetch.fulfillRequest', { requestId: request.requestId, responseCode: 200,
+      responseHeaders: [{ name: 'Content-Type', value: 'text/html; charset=utf-8' }],
+      body: Buffer.from(fixture).toString('base64') }, lecture).catch(console.error);
+  });
+  await cdp('Fetch.enable', { patterns: [{ urlPattern: 'https://www.youtube.com/watch*' }] }, lecture);
+  await cdp('Page.navigate', { url: fixtureUrl }, lecture);
+  await until(() => evaluate(lecture, 'window.loaded === true'), 'fixture video to load');
+
+  const { targetId: libraryId } = await cdp('Target.createTarget', { url: 'about:blank' });
+  const library = await attach(libraryId);
+  handlers.set(`${library}:Runtime.exceptionThrown`, event => {
+    console.error(event.exceptionDetails.exception?.description || event.exceptionDetails.text);
+  });
+  const thumbnail = (await readFile(resolve('extension/assets/icon128.png'))).toString('base64');
+  const officialCover = 'https://yt3.googleusercontent.com/screennotes-playlist-fixture';
