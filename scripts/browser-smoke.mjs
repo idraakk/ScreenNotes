@@ -458,3 +458,13 @@ try {
   await evaluate(library, `(() => {
     const transfer = new DataTransfer();
     transfer.items.add(new File([window.backupBlob], 'backup.json', {type:'application/json'}));
+    const input = document.querySelector('#import-file');
+    input.files = transfer.files;
+    input.dispatchEvent(new Event('change'));
+  })()`);
+  await until(async () => (await text('#transfer-status')).includes('Imported 1 note. Kept 3 existing notes.'), 'restored backup');
+  await evaluate(library, 'window.print = () => { window.printEntries = document.querySelectorAll("#printout article img").length; }');
+  await click('#print');
+  await until(() => evaluate(library, 'window.printEntries === 4'), 'printable filtered notes');
+  await cdp('Page.reload', {}, library);
+  await until(async () => (await text('#result-count')) === '4 notes · 1 video', 'persisted notes after reload');
