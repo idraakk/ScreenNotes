@@ -1151,3 +1151,19 @@ refs['remove-topic'].addEventListener('submit', async event => {
 refs.viewer.addEventListener('close', () => {
   if (refs.viewer.open) return;
   revisionQueue = null;
+  if (history.state?.photo) {
+    returningFromViewer = true;
+    history.back();
+  }
+  ++viewerVersion;
+  editor.reset();
+  clearViewerImage();
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+});
+refs.viewer.addEventListener('cancel', event => { if (viewerBusy || document.fullscreenElement) {
+    event.preventDefault();
+    if (!viewerBusy) document.exitFullscreen().catch(() => {});
+  } });
+new ResizeObserver(() => { if (refs.viewer.open) updateViewerNotes(); }).observe(refs['frame-canvas']);
+refs['viewer-notes'].addEventListener('click', toggleViewerNotes);
+refs.fullscreen.addEventListener('click', () => {
