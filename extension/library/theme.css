@@ -1,0 +1,18 @@
+:root {
+  color-scheme: light;
+  --bg: #f6f3e9;
+  --sidebar: #ece9de;
+  --surface: #fffdf5;
+  --raised: #e7ece3;
+  --line: #cecfc0;
+  --text: #202e28;
+  --muted: #59665b;
+  --accent: #235746;
+  --accent-ink: #ffffff;
+  --accent-soft: #dde8d8;
+  --danger: #982e3b;
+  font: 16px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  color: var(--text);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); }
