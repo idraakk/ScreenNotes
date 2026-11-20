@@ -592,3 +592,14 @@ try {
   })()`));
   const viewerShot = await cdp('Page.captureScreenshot', { format: 'png' }, library);
   await writeFile(join(output, 'full-screen-viewer.png'), Buffer.from(viewerShot.data, 'base64'));
+  const nextButton = await evaluate(library, '!document.querySelector("#next").disabled') ? '#next' : '#previous';
+  await click(nextButton);
+  await until(async () => (await text('#viewer-title')) === 'Complete force diagram', 'directional frame navigation');
+  await until(() => evaluate(library, `document.querySelector('#full-image').naturalWidth === 640
+    && document.querySelector('#viewer-details').hidden`), 'wide photo retains full screen without notes rail');
+  const frameBounds = () => evaluate(library, `(() => {
+    const {x,y,width,height} = document.querySelector('#frame-canvas').getBoundingClientRect();
+    return {x,y,width,height};
+  })()`);
+  const bounds = await frameBounds();
+  assert.deepEqual(bounds, await evaluate(library, '({x: 0, y: 0, width: innerWidth, height: innerHeight})'));
