@@ -30,3 +30,17 @@ function draw(canvas, image, marks) {
         ctx.fill();
       } else {
         for (const [index, [x, y]] of mark.points.entries()) {
+          if (index) ctx.lineTo(x * width, y * height);
+          else ctx.moveTo(x * width, y * height);
+        }
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+}
+
+export async function markedImage(blob, marks) {
+  if (!marks?.length) return blob;
+  const image = await createImageBitmap(blob);
+  try {
