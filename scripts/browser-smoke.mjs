@@ -495,3 +495,15 @@ try {
     document.querySelector('#edit').requestSubmit();
   })()`);
   await until(async () => (await text('#viewer-source')).includes('Exam week'), 'organized capture in folder');
+  const originalSerial = (await text('#viewer-source')).split(' · ')[0];
+  await click('#recall-toggle');
+  assert.equal(await text('#recall-question'), 'What changes when the mass doubles?');
+  assert.equal(await evaluate(library, 'getComputedStyle(document.querySelector("#full-image")).visibility'), 'hidden');
+  await click('#reveal');
+  assert.equal(await evaluate(library, 'getComputedStyle(document.querySelector("#full-image")).visibility'), 'visible');
+  await click('#review-toggle');
+  await until(async () => (await text('#review-toggle')) === 'Mark reviewed', 'review queue flag');
+  await until(() => evaluate(library, '!document.querySelector("#mark-start").disabled'), 'image ready to mark up');
+  await click('#mark-start');
+  await until(() => evaluate(library, '!document.querySelector("#mark-tools").hidden'), 'markup editor');
+  await select('#mark-tool', 'text');
