@@ -52,3 +52,17 @@
 .map-track button { position:absolute; height:100%; border:0; border-radius:3px; box-shadow:inset -1px 0 #fffc; padding:0; text-indent:6px; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:white; font-size:13px; }
 .map-track button[aria-pressed="true"] { outline:2px solid #21392e; outline-offset:1px; z-index:1; }
 .map-row select { min-width:0; padding:4px 8px; }
+@media (max-width:760px) {
+  .masthead { flex-wrap:wrap; }
+  .top-actions { width:100%; }
+  .view-nav { flex-wrap:wrap; gap:0; }
+  #collections { width:100%; }
+  #directory { margin-left:auto; }
+  .map-row { grid-template-columns:1fr minmax(0,1.2fr); }
+  .map-track { grid-row:2; grid-column:1/-1; }
+  .map-row select { grid-column:2; grid-row:1; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .lecture-section,.group,dialog[open]:not(#viewer) { animation:arrive 190ms ease-out; }
+  @keyframes arrive { from { opacity:.4; transform:translateY(4px); } }
+}
