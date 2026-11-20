@@ -1282,3 +1282,15 @@ refs['delete-start'].addEventListener('click', () => {
   refs.delete.hidden = false;
   refs['delete-cancel'].focus();
 });
+refs['delete-cancel'].addEventListener('click', () => { if (!viewerBusy) { refs.delete.hidden = true; refs['delete-start'].focus(); } });
+refs.delete.addEventListener('submit', event => {
+  event.preventDefault();
+  editViewer(deleteNote, 'Note deleted.');
+});
+refs['export-menu'].addEventListener('click', () => {
+  refs['transfer-status'].textContent = '';
+  refs.print.disabled = !rows.length;
+  refs.transfer.showModal();
+});
+refs.transfer.addEventListener('cancel', event => { if (transferBusy) event.preventDefault(); });
+refs.backup.addEventListener('click', () => transfer(backup));
