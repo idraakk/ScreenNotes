@@ -11,3 +11,17 @@
 .nav-item[aria-current="true"],#collections .nav-item[aria-current="true"] { color:var(--accent); background:transparent; border-bottom-color:var(--accent); font-weight:650; }
 .nav-item .nav-icon { background:transparent; color:inherit; flex:0 0 18px; }
 .nav-icon svg { width:18px; height:18px; }
+.nav-item .count { font:12px/1.4 ui-monospace,monospace; }
+#directory { position:relative; flex:none; }
+#directory summary { padding:10px 4px; cursor:pointer; font-weight:650; }
+.directory-body { position:absolute; right:0; top:100%; z-index:5; width:min(340px,90vw); max-height:65vh; overflow:auto; padding:18px; background:var(--surface); border:1px solid var(--line); box-shadow:0 12px 38px #203e3229; }
+.directory-body h2 { font-size:16px; margin:8px 0; }
+.directory-body .nav-heading { display:flex; align-items:center; justify-content:space-between; }
+.directory-body .sidebar-bottom { display:block; margin-top:16px; }
+.workspace { width:100%; padding-block:18px 64px; }
+.intro { padding-block:20px 26px; border-bottom:1px solid #98a392; }
+.intro h1 { font:normal clamp(38px,4.8vw,76px)/1.03 Cambria,Georgia,serif; letter-spacing:-.045em; }
+.lecture-section h2,.lecture-map h2,.empty h2,dialog:not(#viewer) h2 { font:normal 28px/1.2 Cambria,Georgia,serif; letter-spacing:-.025em; }
+.lecture-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr)); gap:26px; }
+.lecture-card { padding:0 0 12px; border:0; border-bottom:1px solid var(--line); border-radius:0; }
+.lecture-card:hover:not(:disabled) { box-shadow:none; background:transparent; border-color:var(--accent); }
