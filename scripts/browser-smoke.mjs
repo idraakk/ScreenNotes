@@ -171,3 +171,15 @@ try {
   });
   const thumbnail = (await readFile(resolve('extension/assets/icon128.png'))).toString('base64');
   const officialCover = 'https://yt3.googleusercontent.com/screennotes-playlist-fixture';
+  const playlistDocument = `<script>var ytInitialData = ${JSON.stringify({
+    header: { playlistHeaderRenderer: { playlistHeaderBanner: { heroPlaylistThumbnailRenderer: {
+      thumbnail: { thumbnails: [{ url: officialCover, width: 640 }] }
+    } } } },
+    contents: [{ playlistVideoRenderer: { videoId: 'physics0011' } },
+      { playlistVideoRenderer: { videoId: 'lecture0022' } }, { playlistVideoRenderer: { videoId: 'lecture0033' } }]
+  })};</script>`;
+  handlers.set(`${library}:Fetch.requestPaused`, request => {
+    const requestUrl = new URL(request.request.url);
+    const watchPage = '<script>var ytInitialPlayerResponse = ' + JSON.stringify({ videoDetails: {
+      videoId: requestUrl.searchParams.get('v'), lengthSeconds: '180', shortDescription: '0:00 Overview\n1:00 Momentum\n2:00 Energy'
+    } }) + ';</script>';
