@@ -468,3 +468,14 @@ try {
   await until(() => evaluate(library, 'window.printEntries === 4'), 'printable filtered notes');
   await cdp('Page.reload', {}, library);
   await until(async () => (await text('#result-count')) === '4 notes · 1 video', 'persisted notes after reload');
+  assert.equal(await text('#page-title'), 'Newton’s Laws');
+  await click('[data-collection="all"]');
+  assert.equal(await evaluate(library, 'document.querySelector(".note-grid").dataset.layout'), 'study');
+  await click('#manage-topics');
+  await click('[data-remove-topic="forces"]');
+  await click('#remove-submit');
+  await until(async () => (await text('#manage-status')) === 'Label deleted. Kept 3 captures.', 'managed topic deletion');
+  await click('[data-close="topic-manager"]');
+  assert.equal(await text('#result-count'), '4 notes · 1 video');
+  await cdp('Page.bringToFront', {}, lecture);
+  await openCapture('frame');
