@@ -62,3 +62,14 @@ test('import image accepts supported raster MIME only', async () => {
 test('topic labels normalize for reuse and combine with other filters', () => {
   assert.equal(topicName('  Newton’s   Laws  '), 'Newton’s Laws');
   assert.equal(topicId(' MÔTION '), topicId('mo\u0302tion'));
+  const a = note({ topicId: 'forces' });
+  a.topicName = 'Forces';
+  const b = { ...note({ id: 'limits', topicId: 'limits' }), topicName: 'Limits' };
+  const c = note({ id: 'unlabeled' });
+  assert.deepEqual(filterNotes([c, b, a], { playlist: a.playlistId, topic: 'topic:forces', query: 'forces signed' }), [a]);
+  assert.deepEqual(filterNotes([c, b, a], { topic: 'labeled' }), [b, a]);
+  assert.deepEqual(filterNotes([c, b, a], { topic: 'unlabeled' }), [c]);
+  assert.deepEqual(sortNotes([c, b, a], 'topic'), [a, b, c]);
+});
+
+test('indexes captures by number and validates saved markup coordinates', () => {
