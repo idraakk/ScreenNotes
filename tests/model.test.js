@@ -99,3 +99,15 @@ test('fits photos before placing notes in the space the image leaves', () => {
 test('lecture folders separate playlist captures and preserve video positions', () => {
   const ten = note();
   const two = note({ id: 'second', videoId: 'secondvid02', videoTitle: 'Lecture 2', playlistIndex: 2 });
+  const unknown = note({ id: 'unknown', videoId: 'thirdvideo3', videoTitle: 'Lecture 3', playlistIndex: null });
+  const standalone = note({ id: 'direct', playlistId: '', playlistIndex: null });
+  const tree = lectureFolders([ten, two, unknown, standalone]);
+  assert.equal(tree.playlists[0].number, 1);
+  assert.equal(tree.playlists[0].cover.id, two.id);
+  assert.deepEqual(tree.playlists[0].videos.map(video => [video.id, video.number]), [
+    [two.videoId, 1], [ten.videoId, 2], [unknown.videoId, 3]
+  ]);
+  assert.equal(tree.standalone[0].cover.id, standalone.id);
+});
+
+test('uses YouTube playlist art and finds related playlist videos', () => {
