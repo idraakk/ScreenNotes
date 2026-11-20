@@ -348,3 +348,20 @@ try {
       assert.ok(await composer(`${find}.querySelector('footer button').getBoundingClientRect().bottom < innerHeight`));
       await cdp('Emulation.setDeviceMetricsOverride', { width: 1200, height: 900, deviceScaleFactor: 1, mobile: false }, lecture);
       assert.ok(await composer(`(() => {
+        const root = ${find};
+        const preview = root.querySelector('.preview').getBoundingClientRect();
+        const options = root.querySelector('.capture-options').getBoundingClientRect();
+        return Math.abs(preview.x - options.x) < 1 && preview.bottom <= options.y;
+      })()`));
+      const captureShot = await cdp('Page.captureScreenshot', { format: 'png' }, lecture);
+      await writeFile(join(output, 'capture-editor.png'), Buffer.from(captureShot.data, 'base64'));
+      await cdp('Emulation.clearDeviceMetricsOverride', {}, lecture);
+    }
+    await composer(`(() => {
+      const root = ${find};
+      root.querySelector('input[maxlength="120"]').value = ${JSON.stringify(label)};
+      root.querySelector('textarea').value = 'Force changes momentum.';
+      root.querySelector('input[maxlength="500"]').value = ${label === 'Newton’s second law' ? "'Midterm review, exam'" : "'exam'"};
+      [...root.querySelectorAll('.tag-choices button')].find(button => button.textContent.endsWith('Formula')).click();
+      const topic = ${JSON.stringify(nextTopic)};
+      if (${fromMenu}) {
