@@ -61,3 +61,18 @@ export function sampleImage(note) {
     for (const point of points.slice(1)) ink.lineTo(...point);
     ink.stroke();
   }
+  function arrow(x1, y1, x2, y2, color = accent) {
+    const a = Math.atan2(y2 - y1, x2 - x1);
+    line([[x1, y1], [x2, y2]], color);
+    line([[x2 - 14 * Math.cos(a - 0.5), y2 - 14 * Math.sin(a - 0.5)], [x2, y2],
+      [x2 - 14 * Math.cos(a + 0.5), y2 - 14 * Math.sin(a + 0.5)]], color);
+  }
+
+  text(note.videoTitle.toUpperCase(), 48, 58, 20, accent, 'monospace');
+  text(note.label, 48, 110, 39);
+  line([[48, 130], [850, 130]], accent, 1);
+
+  if (note.art === 'graph' || note.art === 'limit') {
+    arrow(125, 422, 530, 422, fg);
+    arrow(125, 422, 125, 175, fg);
+    if (note.art === 'graph') {
