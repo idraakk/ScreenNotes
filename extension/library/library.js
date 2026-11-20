@@ -1219,3 +1219,22 @@ refs['review-toggle'].addEventListener('click', () => {
   }, note.review ? 'Marked reviewed.' : 'Added to the review queue.', refs['review-toggle']);
 });
 refs['mark-start'].addEventListener('click', async () => {
+  const note = viewerRows().find(item => item.id === openId);
+  if (!note || !viewerBlob || activeRevision || viewerBusy) return;
+  refs.edit.hidden = refs.delete.hidden = true;
+  refs['mark-start'].disabled = true;
+  try {
+    if (!await editor.open(viewerBlob, note.marks)) return;
+    refs['mark-tools'].hidden = false;
+    refs.viewer.classList.add('marking');
+    updateViewerNotes();
+    refs['mark-tool'].focus();
+  } catch (error) {
+    refs['mark-start'].disabled = false;
+    viewerError(error.message);
+  }
+});
+refs['mark-cancel'].addEventListener('click', () => {
+  if (viewerBusy) return;
+  editor.reset();
+  refs['mark-tools'].hidden = true;
