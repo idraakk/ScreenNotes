@@ -375,3 +375,15 @@ try {
         field.dispatchEvent(new Event('input'));
       }
       if ('${mode}' === 'snip') {
+        const width = root.querySelectorAll('.coords input')[2];
+        width.value = '50';
+        width.dispatchEvent(new Event('change'));
+      }
+      root.querySelector('form').requestSubmit();
+    })()`);
+    await until(() => evaluate(library, `[...document.querySelectorAll('.card h3')].some(el => el.textContent === ${JSON.stringify(label)})`), 'saved note in library');
+  }
+  await openCapture('frame');
+  assert.equal(await composer(`${find}.querySelector('#sn-topic').value`), 'Forces');
+  await composer(`(() => {
+    const root = ${find};
