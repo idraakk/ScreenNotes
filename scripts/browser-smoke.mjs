@@ -479,3 +479,19 @@ try {
   assert.equal(await text('#result-count'), '4 notes · 1 video');
   await cdp('Page.bringToFront', {}, lecture);
   await openCapture('frame');
+  assert.equal(await composer(`${find}.querySelector('#sn-topic').value`), '');
+  await composer(`${find}.querySelector('header button').click()`);
+
+  await cdp('Page.bringToFront', {}, library);
+  await click('#folders-open');
+  await evaluate(library, 'document.querySelector("#folder-name").value = "Exam week"; document.querySelector("#create-folder").requestSubmit()');
+  await until(async () => (await text('#folder-status')).includes('Folder ready'), 'created custom folder');
+  await click('[data-close="folder-manager"]');
+  await click('.picture[aria-label="View Edited crop"]');
+  await click('#edit-start');
+  await evaluate(library, `(() => {
+    document.querySelector('#edit-folder').value = 'Exam week';
+    document.querySelector('#edit-prompt').value = 'What changes when the mass doubles?';
+    document.querySelector('#edit').requestSubmit();
+  })()`);
+  await until(async () => (await text('#viewer-source')).includes('Exam week'), 'organized capture in folder');
