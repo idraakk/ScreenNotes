@@ -232,3 +232,16 @@ try {
   assert.match(await text('.picture .stamp'), /^#1/);
   assert.equal(await evaluate(library, '!!document.querySelector(".card-meta")'), false);
   assert.equal(await evaluate(library, 'document.querySelectorAll("#lecture-map .map-track").length'), 2);
+  const topicBands = await evaluate(library, "[...document.querySelectorAll('#lecture-map .map-row:first-of-type button')].map(band => [band.style.left, band.style.width, band.style.backgroundColor])");
+  assert.deepEqual(topicBands.map(band => band.slice(0, 2)), [['0%', '50%'], ['50%', '50%']]);
+  assert.notEqual(topicBands[0][2], topicBands[1][2]);
+  assert.equal(await evaluate(library, "getComputedStyle(document.querySelector('.card .topic-chip')).borderLeftColor"), topicBands[0][2]);
+  assert.equal(await evaluate(library, 'document.querySelector("#sort").value'), 'timestamp');
+  await click('#lecture-map .map-row:nth-of-type(2) button:nth-child(2)');
+  assert.equal(await text('#result-count'), '1 note · 1 video');
+  await click('#reset');
+  await click('#lecture-map .map-row button');
+  assert.equal(await text('#result-count'), '1 note · 1 video');
+  await click('#reset');
+  await evaluate(library, 'document.querySelector("#revise").click()', true);
+  await until(() => evaluate(library, 'document.fullscreenElement && !document.querySelector("#recall-card").hidden'), 'question-first full screen');
