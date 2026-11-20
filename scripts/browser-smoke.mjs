@@ -245,3 +245,23 @@ try {
   await click('#reset');
   await evaluate(library, 'document.querySelector("#revise").click()', true);
   await until(() => evaluate(library, 'document.fullscreenElement && !document.querySelector("#recall-card").hidden'), 'question-first full screen');
+  const pressViewerKey = async (key, code, keyCode) => {
+    const args = { key, code, windowsVirtualKeyCode: keyCode };
+    await cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...args }, library);
+    await cdp('Input.dispatchKeyEvent', { type: 'keyUp', ...args }, library);
+  };
+  await pressViewerKey('Enter', 'Enter', 13);
+  assert.equal(await evaluate(library, 'document.querySelector("#recall-card").hidden'), true);
+  await pressViewerKey('Enter', 'Enter', 13);
+  assert.equal(await text('#viewer-count'), '2 / 2');
+  assert.equal(await evaluate(library, 'document.querySelector("#recall-card").hidden'), true);
+  await pressViewerKey('f', 'KeyF', 70);
+  await until(() => evaluate(library, '!document.fullscreenElement'), 'F exits fullscreen');
+  await pressViewerKey('f', 'KeyF', 70);
+  await until(() => evaluate(library, '!!document.fullscreenElement'), 'F enters fullscreen');
+  await pressViewerKey('Escape', 'Escape', 27);
+  await until(() => evaluate(library, '!document.fullscreenElement && document.querySelector("#viewer").open'), 'Escape leaves fullscreen with viewer open');
+  await evaluate(library, 'history.back()');
+  await until(() => evaluate(library, '!document.querySelector("#viewer").open'), 'Back closes viewer');
+  assert.equal(await text('#page-title'), 'Newton’s laws of motion');
+  await evaluate(library, "document.querySelector('#lecture-map .chapter-outline').open = true");
