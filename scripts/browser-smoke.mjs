@@ -407,3 +407,13 @@ try {
   ]);
   await click('[data-collection="topics"]');
   assert.equal(await text('#page-title'), 'Topic labels');
+  assert.equal(await text('.group h2'), 'Forces');
+  assert.equal(await text('#result-count'), '3 notes · 1 video');
+  await click('#playlists button');
+  assert.equal(await text('#page-title'), 'Physics for Class 11th');
+  assert.match(await text('#video option:nth-child(2)'), /#2 · Newton’s Laws/);
+  assert.equal(await text('.lecture-index'), '#1');
+  await until(() => evaluate(library, 'document.querySelector(".lecture-cover img")?.src === "https://i.ytimg.com/vi/physics0011/mqdefault.jpg"'),
+    'official video thumbnail');
+  await click('.lecture-card');
+  assert.equal(await text('#page-title'), 'Newton’s Laws');
