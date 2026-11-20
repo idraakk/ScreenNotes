@@ -516,3 +516,14 @@ try {
   await cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', ...rect, button: 'left', clickCount: 1 }, library);
   await until(() => evaluate(library, '!document.querySelector("#mark-undo").disabled'), 'text placed on image');
   await select('#mark-tool', 'pen');
+  const pen = await evaluate(library, `(() => {
+    const {x, y, width, height} = document.querySelector('#mark-canvas').getBoundingClientRect();
+    return {start: {x: x + width * .2, y: y + height * .7}, end: {x: x + width * .55, y: y + height * .74}};
+  })()`);
+  await cdp('Input.dispatchMouseEvent', { type: 'mousePressed', ...pen.start, button: 'left', clickCount: 1 }, library);
+  await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', ...pen.end, button: 'left', buttons: 1 }, library);
+  await cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', ...pen.end, button: 'left', clickCount: 1 }, library);
+  await evaluate(library, 'document.querySelector("#mark-tools").requestSubmit()');
+  await until(() => evaluate(library, '!document.querySelector("#download-original").hidden'), 'non-destructive markup saved');
+  await click('[data-close="viewer"]');
+  await click('#folders button');
