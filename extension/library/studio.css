@@ -78,3 +78,16 @@ body { font:inherit; }
 .video-folder .intro h1 { font-size:clamp(30px,3.5vw,54px); }
 .video-folder .intro .eyebrow { display:none; }
 .video-folder .lecture-map { margin-block:13px; }
+.map-track button { min-width:2px; }
+.map-track button:last-child { max-width:100%; }
+
+.revise { padding:10px 20px; white-space:nowrap; align-self:center; }
+.chapter-status { display:flex; align-items:center; gap:12px; margin-top:12px; font-size:14px; color:var(--muted); }
+.chapter-status button { padding:3px 8px; font-size:inherit; }
+#viewer .advance { position:absolute; z-index:4; bottom:16px; left:50%; transform:translateX(-50%); border-radius:30px; background:#193b2e; color:#fff9e8; border-color:#a6b995; padding:10px 20px; }
+#viewer:has(.advance:not([hidden])) #reveal { display:none; }
+
+.chapter-outline { margin-top:12px; border-top:1px solid #c9d1c1; padding-top:7px; }
+.chapter-outline summary { cursor:pointer; color:var(--accent); font-size:14px; padding:4px 0; font-weight:650; }
+.chapter-outline button { display:grid; grid-template-columns:5em minmax(0,1fr) 7em 8em; align-items:baseline; gap:8px; width:100%; margin-top:4px; text-align:left; border:0; border-left:4px solid var(--swatch); border-radius:2px; background:var(--surface); }
+.chapter-outline button[aria-pressed="true"] { outline:2px solid var(--accent); outline-offset:-2px; }
