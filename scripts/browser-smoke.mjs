@@ -417,3 +417,13 @@ try {
     'official video thumbnail');
   await click('.lecture-card');
   assert.equal(await text('#page-title'), 'Newton’s Laws');
+  assert.equal(await text('#lecture-map .map-row:nth-of-type(2) option:nth-child(3)'), '0:10  Force · 0 screenshots · 0:10 long');
+  await click('#filter-toggle');
+  await click('[data-topic="topic:forces"]');
+  assert.equal(await text('#result-count'), '3 notes · 1 video');
+  await click('[data-topic="unlabeled"]');
+  assert.equal(await text('#result-count'), '1 note · 1 video');
+  await click('[data-topic=""]');
+  await select('#sort', 'timestamp');
+  await select('#group', 'video');
+  await click('[data-layout="list"]');
