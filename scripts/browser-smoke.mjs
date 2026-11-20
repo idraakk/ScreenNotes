@@ -36,3 +36,13 @@ recorder.onstop = () => {
   video.src = URL.createObjectURL(new Blob(chunks, {type:'video/webm'}));
   video.onloadeddata = () => { window.loaded = true; };
 };
+function draw() {
+  ctx.fillStyle = '#245747';
+  ctx.fillRect(0,0,640,360);
+  ctx.fillStyle = '#c6ffdf';
+  ctx.font = '54px Georgia';
+  ctx.fillText('Newton’s Second Law', 58, 104);
+  ctx.fillText('F = ma', 58, 243);
+}
+draw();
+recorder.start();
