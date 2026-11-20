@@ -110,3 +110,12 @@ try {
       socket.send(JSON.stringify({ id, method, params, sessionId }));
     });
   }
+  async function evaluate(session, expression, userGesture = false) {
+    const response = await cdp('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true, userGesture }, session);
+    if (response.exceptionDetails) throw new Error(response.result.description || response.exceptionDetails.text);
+    return response.result.value;
+  }
+  const targets = async () => (await cdp('Target.getTargets')).targetInfos;
+  const attach = async targetId => (await cdp('Target.attachToTarget', { targetId, flatten: true })).sessionId;
+  const worker = await until(async () => {
+    for (const target of (await targets()).filter(item => item.type === 'service_worker' && item.url.endsWith('/background.js'))) {
