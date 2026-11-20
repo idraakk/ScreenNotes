@@ -1208,3 +1208,14 @@ refs.reveal.addEventListener('click', () => {
   (refs['viewer-details'].hidden ? refs['viewer-notes'] : refs['recall-toggle']).focus();
 });
 refs['review-toggle'].addEventListener('click', () => {
+  const note = viewerRows().find(item => item.id === openId);
+  if (!note) return;
+  const scope = viewerRows();
+  const index = scope.findIndex(item => item.id === note.id);
+  const nextInQueue = state.review && note.review ? scope[index + 1] || scope[index - 1] : undefined;
+  editViewer(async id => {
+    await updateNote(id, { review: !note.review });
+    if (nextInQueue) openId = nextInQueue.id;
+  }, note.review ? 'Marked reviewed.' : 'Added to the review queue.', refs['review-toggle']);
+});
+refs['mark-start'].addEventListener('click', async () => {
