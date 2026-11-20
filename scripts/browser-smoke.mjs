@@ -23,3 +23,16 @@ const fixture = `<!doctype html><meta charset="utf-8"><title>Newton’s Laws - Y
 <aside style="position:absolute;left:665px;top:20px;background:#ff0080;padding:30px">Suggested videos</aside>
 <section style="background:#ff0080;width:640px;padding-block:12px">Comments</section>
 <script>
+const video = document.querySelector('video');
+const canvas = document.createElement('canvas');
+canvas.width = 640;
+canvas.height = 360;
+const ctx = canvas.getContext('2d');
+const stream = canvas.captureStream(25);
+const recorder = new MediaRecorder(stream, {mimeType: 'video/webm'});
+const chunks = [];
+recorder.ondataavailable = event => chunks.push(event.data);
+recorder.onstop = () => {
+  video.src = URL.createObjectURL(new Blob(chunks, {type:'video/webm'}));
+  video.onloadeddata = () => { window.loaded = true; };
+};
