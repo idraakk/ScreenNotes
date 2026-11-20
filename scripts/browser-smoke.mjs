@@ -584,3 +584,11 @@ try {
   await until(() => evaluate(library, '!!document.fullscreenElement'), 'native browser full screen');
   await until(() => evaluate(library, 'document.querySelector("#viewer").dataset.detailsArea === "right"'), 'notes in portrait image gutter');
   assert.ok(await evaluate(library, `(() => {
+    const figure = document.querySelector('#frame-canvas').getBoundingClientRect();
+    const photo = document.querySelector('#full-image');
+    const panel = document.querySelector('#viewer-details').getBoundingClientRect();
+    const right = (figure.width + figure.height * photo.naturalWidth / photo.naturalHeight) / 2;
+    return panel.left >= right && figure.height === innerHeight && figure.width === innerWidth;
+  })()`));
+  const viewerShot = await cdp('Page.captureScreenshot', { format: 'png' }, library);
+  await writeFile(join(output, 'full-screen-viewer.png'), Buffer.from(viewerShot.data, 'base64'));
