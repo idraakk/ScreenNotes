@@ -124,3 +124,13 @@ test('uses YouTube playlist art and finds related playlist videos', () => {
     contents: [{ playlistVideoRenderer: { videoId: 'firstvideo1' } },
       { playlistVideoRenderer: { videoId: 'secondvid02' } }, { playlistVideoRenderer: { videoId: 'firstvideo1' } }]
   };
+  assert.deepEqual(parsePlaylistPage(`<script>var ytInitialData = ${JSON.stringify(page)};</script>`),
+    { cover: thumb, videos: ['firstvideo1', 'secondvid02'] });
+  assert.equal(parsePlaylistPage('<meta content="https://i.ytimg.com/image?a=1&amp;b=2" property="og:image">').cover,
+    'https://i.ytimg.com/image?a=1&b=2');
+  assert.equal(parsePlaylistPage('<meta property="og:image" content="https://unknown.example/no">').cover, '');
+});
+
+import { parseWatchChapters } from '../extension/library/youtube-chapters.js';
+
+test('reads public automatic chapters and falls back to creator timestamps', () => {
