@@ -208,3 +208,14 @@ try {
   assert.equal(await text('#viewer-body'), 'Original study note');
   await click('#delete-start');
   await click('#delete button[type="submit"]');
+  try {
+    await until(async () => (await text('.empty h2')) === 'Nothing captured here yet', 'library empty state');
+  } catch (error) {
+    console.error(await evaluate(library, '({url: location.href, title: document.title, text: document.body?.innerText.slice(0, 1200)})'));
+    throw error;
+  }
+  await click('.empty button');
+  await until(async () => (await text('#result-count')).startsWith('6 notes'), 'demo cards');
+  await cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false }, library);
+  await until(() => evaluate(library, 'document.querySelectorAll(".lecture-cover img").length === 2 && [...document.querySelectorAll(".lecture-cover img")].every(img => img.complete && img.naturalWidth)'), 'stacked playlist cover images');
+  await until(() => evaluate(library, 'document.querySelector("#feedback").hidden'), 'dismissed library status');
