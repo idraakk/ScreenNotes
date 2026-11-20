@@ -527,3 +527,13 @@ try {
   await until(() => evaluate(library, '!document.querySelector("#download-original").hidden'), 'non-destructive markup saved');
   await click('[data-close="viewer"]');
   await click('#folders button');
+  assert.equal(await text('#result-count'), '1 note · 1 video');
+  await click('#quiz');
+  assert.equal(await text('#recall-question'), 'What changes when the mass doubles?');
+  await click('[data-close="viewer"]');
+  await click('[data-collection="all"]');
+  await cdp('Page.bringToFront', {}, lecture);
+
+  async function saveUsingEarlier(mode, title) {
+    await openCapture('frame');
+    await composer(`(() => {
