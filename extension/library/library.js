@@ -1322,3 +1322,20 @@ document.addEventListener('keydown', event => {
       return;
     }
     if (event.key.toLowerCase() === 'q' && !event.repeat && !event.isComposing && !refs['viewer-notes'].disabled) {
+      event.preventDefault();
+      toggleViewerNotes();
+    }
+    if (event.key === 'ArrowLeft') stepViewer(-1);
+    if (event.key === 'ArrowRight') stepViewer(1);
+  } else if (event.key === '/' && !refs.transfer.open && !refs['topic-manager'].open && !refs['folder-manager'].open) {
+    event.preventDefault();
+    refs.search.focus();
+  }
+});
+chrome.runtime.onMessage.addListener(message => {
+  if (['notes-changed', 'library-updated'].includes(message.type)) refresh();
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+window.addEventListener('popstate', event => {
+  if (returningFromViewer) { returningFromViewer = false; return; }
+  if (refs.viewer.open && !event.state?.photo) { refs.viewer.close(); return; }
