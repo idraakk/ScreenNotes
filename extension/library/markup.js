@@ -44,3 +44,13 @@ export async function markedImage(blob, marks) {
   if (!marks?.length) return blob;
   const image = await createImageBitmap(blob);
   try {
+    const canvas = new OffscreenCanvas(image.width, image.height);
+    draw(canvas, image, marks);
+    return await canvas.convertToBlob({ type: 'image/png' });
+  } finally {
+    image.close();
+  }
+}
+
+export function markupEditor({ canvas, tool, color, text, textWrap, undo, clear, status }) {
+  let image;
