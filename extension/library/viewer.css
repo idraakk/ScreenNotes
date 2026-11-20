@@ -12,3 +12,18 @@ body:has(#viewer[open]) { overflow: hidden; }
   --danger: #ffb5b7;
   inset: 0;
   position: fixed;
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+}
+.viewer-shell { position: relative; height: 100%; }
+.viewer-header { position: absolute; z-index: 5; inset: 0 0 auto; display: grid; grid-template-columns: 1fr auto 1fr;
+  align-items: start; gap: 8px; pointer-events: none; padding: 10px clamp(8px, 1.4vw, 20px); }
+.viewer-header p { align-self: center; padding: 6px 9px; background: #213126e8; border-radius: 20px;
+  color: #fbf8ec; font: 500 14px ui-monospace, monospace; letter-spacing: .08em; white-space: nowrap; }
