@@ -537,3 +537,15 @@ try {
   async function saveUsingEarlier(mode, title) {
     await openCapture('frame');
     await composer(`(() => {
+      const root = ${find};
+      root.querySelector('.board-options').open = true;
+      const earlier = root.querySelector('[aria-label="Earlier screenshot"]');
+      earlier.value = [...earlier.options].find(option => option.textContent.endsWith('Edited crop')).value;
+      const destination = root.querySelector('[aria-label="How to save this frame"]');
+      destination.value = ${JSON.stringify(mode)};
+      destination.dispatchEvent(new Event('change'));
+      if (${JSON.stringify(title)}) root.querySelector('input[maxlength="120"]').value = ${JSON.stringify(title)};
+    })()`);
+    await until(() => composer(`! ${find}.querySelector('.earlier img').hidden`), 'earlier screenshot preview');
+    if (mode === 'replace') {
+      await cdp('Emulation.setDeviceMetricsOverride', { width: 1400, height: 920, deviceScaleFactor: 1, mobile: false }, lecture);
