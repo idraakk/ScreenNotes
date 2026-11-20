@@ -54,3 +54,11 @@ export async function markedImage(blob, marks) {
 
 export function markupEditor({ canvas, tool, color, text, textWrap, undo, clear, status }) {
   let image;
+  let draft = [];
+  let stroke;
+  let generation = 0;
+  const repaint = () => {
+    if (!image) return;
+    draw(canvas, image, stroke ? [...draft, stroke.mark] : draft);
+    undo.disabled = clear.disabled = !draft.length;
+  };
