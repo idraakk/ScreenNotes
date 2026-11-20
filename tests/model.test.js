@@ -53,3 +53,12 @@ test('playlist order keeps missing positions with their video and sorts frames b
 });
 
 test('import image accepts supported raster MIME only', async () => {
+  const blob = imageBlob('data:image/webp;base64,AAAA');
+  assert.equal(blob.type, 'image/webp');
+  assert.equal(blob.size, 3);
+  assert.throws(() => imageBlob('data:image/svg+xml;base64,AAAA'), /Unsupported/);
+});
+
+test('topic labels normalize for reuse and combine with other filters', () => {
+  assert.equal(topicName('  Newton’s   Laws  '), 'Newton’s Laws');
+  assert.equal(topicId(' MÔTION '), topicId('mo\u0302tion'));
