@@ -97,3 +97,16 @@ try {
     }
   });
   function cdp(method, params = {}, sessionId) {
+    const id = ++serial;
+    return new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => {
+        pending.delete(id);
+        reject(new Error(`No browser response to ${method}.`));
+      }, 12000);
+      pending.set(id, {
+        resolve: value => { clearTimeout(timeout); resolve(value); },
+        reject: error => { clearTimeout(timeout); reject(error); }
+      });
+      socket.send(JSON.stringify({ id, method, params, sessionId }));
+    });
+  }
