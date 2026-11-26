@@ -2,6 +2,7 @@ const workerUrl = new URL('./whisper-worker.js', import.meta.url);
 let worker;
 let recording;
 let pending = Promise.resolve();
+const sealed = new Map();
 const maxRecordingMs = 90000;
 
 function release(session) {
@@ -36,6 +37,12 @@ async function start(tab, id) {
 }
 
 function cancel(tab, id) {
+  for (const [key, audio] of sealed) {
+    if (audio.tab === tab && (!id || id === key)) {
+      clearTimeout(audio.timer);
+      sealed.delete(key);
+    }
+  }
   const session = recording;
   if (!session || session.tab !== tab || (id && session.id !== id)) return;
   recording = undefined;
@@ -85,7 +92,7 @@ function transcribe(id, audio) {
   return job;
 }
 
-async function finish(tab, id) {
+async function seal(tab, id) {
   const session = recording;
   if (!session || session.tab !== tab || session.id !== id || !session.recorder) return '';
   clearTimeout(session.timeout);
@@ -97,14 +104,25 @@ async function finish(tab, id) {
     release(session);
     if (recording === session) recording = undefined;
   });
-  if (!blob.size) return '';
-  return transcribe(id, await pcm(blob));
+  if (!blob.size) return false;
+  const timer = setTimeout(() => sealed.delete(id), 15000);
+  sealed.set(id, { blob, tab, timer });
+  return true;
+}
+
+async function transcribeSealed(tab, id) {
+  const audio = sealed.get(id);
+  if (!audio || audio.tab !== tab) return '';
+  sealed.delete(id);
+  clearTimeout(audio.timer);
+  return transcribe(id, await pcm(audio.blob));
 }
 
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (sender.id !== chrome.runtime.id || sender.tab || message?.target !== 'whisper-recorder') return false;
   const { action, tab, id } = message;
-  const work = action === 'start' ? start(tab, id) : action === 'finish' ? finish(tab, id)
+  const work = action === 'start' ? start(tab, id) : action === 'seal' ? seal(tab, id)
+    : action === 'transcribe' ? transcribeSealed(tab, id)
     : action === 'cancel' ? Promise.resolve(cancel(tab, id)) : null;
   if (!work) return false;
   work.then(value => respond({ ok: true, value }), error => respond({ ok: false, error: error.message }));

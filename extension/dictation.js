@@ -1,7 +1,7 @@
 (() => {
   const numbers = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
   const numeral = '(?:[1-9]\\d?|' + Object.keys(numbers).join('|') + ')';
-  const command = new RegExp('\\b(?:heading\\s+(' + numeral + ')|pointer((?:[\\s,]+inside(?:[\\s,]+pointer)?)*)[\\s,]+('
+  const command = new RegExp('\\b(?:heading\\s+(' + numeral + ')|(?:pointer|(?<!zero )(?<!zero, )point)((?:[\\s,]+inside(?:[\\s,]+pointer)?)*)[\\s,]+('
     + numeral + ')|(?:bullet|new) point|new paragraph|new line)\\b[\\s,:.!?–—-]*', 'gi');
   const number = value => numbers[value.toLowerCase()] || Number(value);
 
@@ -28,8 +28,25 @@
     return primary;
   }
 
+  function listMarkers(transcript) {
+    const pattern = new RegExp('(?:^|(?<=\\s))(?:(?:0\\s*\\.\\s*)|(?:zero[\\s,]+(?:dot|point)[\\s,]+))('
+      + numeral + ')(?!\\.\\d|\\d)\\b(?=[\\s.,:;–—-]+[\\p{L}])', 'giu');
+    const markers = [...transcript.matchAll(pattern)];
+    if (markers.length < 2 || number(markers[0][1]) !== 1
+      || markers.some((marker, index) => index && number(marker[1]) <= number(markers[index - 1][1]))) return transcript;
+    const items = markers.map((marker, index) => transcript.slice(marker.index + marker[0].length,
+      markers[index + 1]?.index).trim().replace(/^[.,:;–—-]+\s*/, ''));
+    if (items.some(item => /^(?:mm|cm|m|kg|g|mg|km|ms|s|hz|volts?|met(?:er|re)s?|degrees?|percent)\b/i.test(item))
+      || items.slice(0, -1).some(item => /\b(?:and|to|or)$/i.test(item))) return transcript;
+    const intro = transcript.slice(0, markers[0].index).trim().replace(/[:;–—]+$/, '').trimEnd();
+    const title = intro && intro.length <= 100 && !/[!?\n]$/.test(intro) && !intro.includes('\n')
+      && !intro.startsWith('#') ? 'heading one ' + intro.replace(/\.$/, '') : intro;
+    return [title, ...items.map((item, index) => 'pointer ' + number(markers[index][1]) + ' ' + item)]
+      .filter(Boolean).join(' ');
+  }
+
   function formatTranscript(value, maxLength) {
-    if (!value.match(command)) return value;
+    if (!listMarkers(value).match(command)) return value;
     const field = { value: '', maxLength: Infinity };
     noteWriter(field)(value);
     return field.value && field.value.length <= maxLength ? field.value : value;
@@ -41,6 +58,7 @@
     let previous = field.value;
 
     return transcript => {
+      transcript = listMarkers(transcript);
       if (field.value !== previous) pending = separator = '';
       const chunks = [];
       let offset = 0;

@@ -24,15 +24,16 @@ To update an unpacked installation, replace the files inside the folder Chrome a
 
 ScreenNotes pauses the lecture and focuses **Topic label** when the capture editor opens.
 
-**Built-in Whisper:** Select **Record with Whisper**. On first use, choose **Set up microphone**, allow access on the ScreenNotes setup page, then return to the lecture. Record the topic label, then press **Tab** to transcribe it and start recording the study note. Wait for **Recording study note** before speaking. Select **Finish dictation** to insert and format the note. Saving also finishes the recording. Each recording lasts up to one minute. The bundled English model runs offline without a separate app or API key.
+**Built-in Whisper:** On first use, choose **Set up microphone** and allow access on the ScreenNotes setup page. After that, the capture shortcut starts recording the topic automatically. Say the topic and press **Tab** to record the study note, then **Tab** to dictate a recall question. Press **Tab** again or save to finish. Wait for the recording status before speaking in each field. Transcriptions land in the field where you recorded them. ScreenNotes matches saved topics regardless of case and formats spoken lists and headings automatically. The bundled English model runs offline, with up to one minute per recording.
 
-**Other dictation tools:** To use [Handy](https://github.com/cjpais/Handy) or system dictation, speak into the focused field and choose **Format spoken commands** on the study note. You can also open **Dictation commands** and select **Chrome dictation** if your browser supports it.
+**Other dictation tools:** Press **Esc** to stop Whisper, speak into the focused field with [Handy](https://github.com/cjpais/Handy) or system dictation, then press **Tab** or save to apply the same study note formatting. The optional **Chrome dictation** control is in **Dictation commands**.
 
 | Say | Result |
 | --- | --- |
 | Heading one, Dynamics | Main heading |
 | Heading two, Examples | Subheading |
 | Pointer one, Find net force | Numbered point |
+| 0.1 Application layer, 0.2 Presentation layer | Numbered list |
 | Pointer inside one, Choose an axis | First nested point |
 | Pointer inside inside two, Check the sign | Point two, two levels deep |
 | Pointer two, Check units | Return to the main list at point two |

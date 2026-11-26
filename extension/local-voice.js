@@ -1,28 +1,57 @@
 (() => {
-  globalThis.ScreenNotesLocalVoice = function localVoice({ send, status, receive, activeChanged, failed, needsPermission }) {
+  globalThis.ScreenNotesLocalVoice = function localVoice({ send, status, receive, activeChanged, needsPermission }) {
     let target;
     let take;
     let generation = 0;
     let queue = Promise.resolve();
+    let processing = Promise.resolve();
+    let pending = 0;
 
     const command = (action, id) => send({ type: 'whisper-control', action, id });
+    const instructions = {
+      topic: 'Recording topic. Press Tab for the study note.',
+      note: 'Recording study note. Press Tab for the recall question.',
+      recall: 'Recording recall question. Press Tab to finish or save the capture.'
+    };
+
+    function transcribe(completed, version) {
+      pending++;
+      const result = command('transcribe', completed.id).then(text => ({ text }), error => ({ error }));
+      processing = processing.then(async () => {
+        const { text, error } = await result;
+        if (version !== generation) return;
+        pending--;
+        if (text) receive(completed.field, [text]);
+        if (!target && !take && !pending) {
+          activeChanged(false);
+          status(error ? error.message : text ? 'Dictation added.' : 'No speech found. You can type here.');
+        } else if (error) {
+          status('A recording could not be transcribed. You can check the field and type the missing text.');
+        }
+      });
+    }
 
     function enqueue() {
       const version = generation;
-      queue = queue.catch(() => {}).then(async () => {
+      queue = queue.then(async () => {
         if (version !== generation) return;
         if (take && take.field !== target) {
           const completed = take;
-          clearTimeout(take.timer);
-          status('Transcribing locally…');
-          const result = await command('finish', completed.id);
-          if (version !== generation) return;
+          clearTimeout(completed.timer);
+          if (!target) status('Transcribing locally…');
+          const ready = await command('seal', completed.id);
+          if (version !== generation) {
+            command('cancel', completed.id).catch(() => {});
+            return;
+          }
           take = undefined;
-          if (result) receive(completed.field, [result]);
-          if (!target) status(result ? 'Dictation added.' : 'No speech found. Try a short recording.');
+          if (ready) transcribe(completed, version);
         }
         if (!target || take) {
-          if (!target) activeChanged(false);
+          if (!target && !pending) {
+            activeChanged(false);
+            status('Dictation finished. You can type or save.');
+          }
           return;
         }
         const recording = { field: target, id: crypto.randomUUID() };
@@ -36,13 +65,12 @@
         if (result?.needsPermission) {
           take = target = undefined;
           activeChanged(false);
-          failed();
           needsPermission();
-          status('Set up the microphone once, then return to this capture.');
+          status('Set up the microphone to start dictation automatically.');
           return;
         }
         if (!result?.started) throw new Error('Could not start the microphone.');
-        status(recording.field === 'topic' ? 'Recording topic. Press Tab when done.' : 'Recording study note. Select Finish dictation when done.');
+        status(instructions[recording.field]);
         recording.timer = setTimeout(() => {
           target = undefined;
           enqueue();
@@ -53,32 +81,34 @@
         clearTimeout(take?.timer);
         take = target = undefined;
         activeChanged(false);
-        failed();
         status(error.message || 'Whisper could not transcribe this recording.');
       });
       return queue;
     }
 
     return {
-      get active() { return Boolean(target || take); },
+      get active() { return Boolean(target || take || pending); },
       use(field) {
         if (target === field) return;
         target = field;
         activeChanged(true);
         enqueue();
       },
-      finish() {
+      async finish() {
+        if (!this.active) return;
         target = undefined;
-        return enqueue();
+        await enqueue();
+        await processing;
       },
       stop() {
         generation++;
         clearTimeout(take?.timer);
         if (take) command('cancel', take.id).catch(() => {});
         take = target = undefined;
-        queue = Promise.resolve();
+        pending = 0;
+        queue = processing = Promise.resolve();
         activeChanged(false);
-        status('Dictation off.');
+        status('Dictation off. You can type. Press Esc again to cancel.');
       },
       destroy() { this.stop(); }
     };

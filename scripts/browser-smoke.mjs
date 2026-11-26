@@ -54,7 +54,7 @@ setTimeout(() => {clearInterval(frames); recorder.stop();}, 500);
 const browser = spawn(executable, [
   '--headless=new', '--disable-gpu', '--no-first-run', '--disable-background-networking',
   '--disable-features=EdgeExtensionsDeveloperModeWarning',
-  ...(speechFixture ? ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream',
+  ...(speechFixture ? ['--use-fake-device-for-media-stream',
     '--use-file-for-fake-audio-capture=' + speechFixture,
     '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost'] : []),
   '--remote-debugging-port=0', '--enable-unsafe-extension-debugging',
@@ -395,7 +395,9 @@ try {
   await pressEditorKey('Tab', 9);
   assert.equal(await composer(`${find}.querySelector('#sn-topic').value`), 'Forces');
   await cdp('Input.insertText', { text: 'Heading one Dynamics. Pointer one Find net force. Pointer inside one Choose an axis.' }, lecture);
-  await composer(`${find}.querySelector('.transcript-tools button').click()`);
+  await pressEditorKey('Tab', 9);
+  assert.equal(await composer(`${find}.activeElement.maxLength`), 500);
+  assert.equal(await composer(`!!${find}.querySelector('.transcript-tools')`), false);
   assert.equal(await composer(`${find}.querySelector('textarea').value`),
     '# Dynamics.\n1. Find net force.\n  1. Choose an axis.');
   await pressEditorKey('Escape', 27);
@@ -708,8 +710,7 @@ try {
     ${find}.querySelector('form').requestSubmit();`);
   await until(() => composer(`!${find}?.querySelector('form')`), 'saved dictated capture');
   await openCapture('frame');
-  assert.equal(await composer(`${find}.querySelector('[data-chrome-voice]').getAttribute('aria-pressed')`), 'true');
-  await pressEditorKey('Escape', 27);
+  await until(() => composer(`!${find}.querySelector('.voice-bar button').hidden`), 'microphone setup is available');
   await pressEditorKey('Escape', 27);
   await cdp('Page.bringToFront', {}, library);
   await until(() => evaluate(library, '!!document.querySelector(\'.picture[aria-label="View Voice capture"]\')'), 'dictated capture in library');
@@ -718,6 +719,7 @@ try {
   assert.equal(await evaluate(library, 'document.querySelector("#viewer-body .dictated-point:last-child").style.getPropertyValue("--point-depth")'), '1');
   await click('[data-close="viewer"]');
   if (speechFixture) {
+    await cdp('Browser.setPermission', { permission: { name: 'microphone' }, setting: 'granted', origin });
     const { targetId: setupId } = await cdp('Target.createTarget', { url: origin + '/voice/setup.html' });
     const setup = await attach(setupId);
     await cdp('Page.bringToFront', {}, setup);
@@ -725,25 +727,33 @@ try {
     await evaluate(setup, "document.querySelector('#allow').click()", true);
     await until(() => evaluate(setup, "document.querySelector('#status').textContent.includes('Microphone ready')"), 'extension microphone permission');
     await cdp('Page.bringToFront', {}, lecture);
-    await openCapture('frame');
-    await composer(`${find}.querySelector('.voice-bar button').click()`);
-    await until(() => composer(`${find}.querySelector('.voice-status').textContent.includes('Recording topic')`), 'Whisper recorder ready');
+    await pressCaptureKey('KeyS');
+    await until(() => composer(`${find}?.querySelector('.voice-status')?.textContent.includes('Recording topic')`), 'keyboard capture starts Whisper automatically');
+    assert.equal(await composer(`${find}.activeElement.id`), 'sn-topic');
     await delay(5200);
-    const coldStart = performance.now();
     await pressEditorKey('Tab', 9);
-    try {
-      await until(() => composer(`${find}.querySelector('.voice-status').textContent.includes('Recording study note')`), 'offline topic transcription and Tab handoff', 50000);
-    } catch (error) {
-      console.error('Whisper status:', await composer(`${find}.querySelector('.voice-status').textContent`));
-      throw error;
-    }
-    assert.match(await composer(`${find}.querySelector('#sn-topic').value`), /ask|country|american/i);
-    console.log('Cold start, topic transcription, and handoff: ' + Math.round(performance.now() - coldStart) + ' ms');
+    await until(() => composer(`${find}.querySelector('.voice-status').textContent.includes('Recording study note')`), 'automatic study note recording');
+    assert.equal(await composer(`${find}.activeElement.tagName`), 'TEXTAREA');
     await delay(5700);
-    await composer(`${find}.querySelector('.voice-bar button').click()`);
-    await until(() => composer(`/ask|country|american/i.test(${find}.querySelector('textarea').value)`), 'offline note from bundled Whisper', 50000);
-    await until(() => composer(`${find}.querySelector('.voice-bar button').getAttribute('aria-pressed') === 'false'`), 'microphone session finished');
+    await pressEditorKey('Tab', 9);
+    await until(() => composer(`${find}.querySelector('.voice-status').textContent.includes('Recording recall question')`), 'automatic recall recording');
+    assert.equal(await composer(`${find}.activeElement.maxLength`), 500);
+    await delay(5700);
+    await pressEditorKey('Tab', 9);
+    await until(() => composer(`${find}.querySelector('.voice-status').dataset.recording === 'false'`), 'microphone session finished', 50000);
+    const transcripts = await composer(`['#sn-topic', 'textarea', '.capture-fields input[maxlength="500"]']
+      .map(selector => ${find}.querySelector(selector).value)`);
+    assert.ok(transcripts.every(value => value.trim()), JSON.stringify(transcripts));
+    assert.match(transcripts.join(' '), /ask|country|american/i);
     await composer(`${find}.querySelector('header button').click()`);
+    await pressCaptureKey('KeyS');
+    await until(() => composer(`${find}?.querySelector('.voice-status')?.textContent.includes('Recording topic')`), 'next capture starts Whisper');
+    await pressEditorKey('Escape', 27);
+    assert.equal(await composer(`${find}.querySelector('.voice-status').dataset.recording`), 'false');
+    await cdp('Input.insertText', { text: 'Typed after stopping.' }, lecture);
+    assert.equal(await composer(`${find}.querySelector('#sn-topic').value`), 'Typed after stopping.');
+    await pressEditorKey('Escape', 27);
+    await until(() => composer(`!${find}?.querySelector('form')`), 'second Escape cancels active capture');
     console.log('Bundled Whisper transcribed microphone fixture offline and routed both capture fields.');
   }
   const { targetId: popupId } = await cdp('Target.createTarget', { url: origin + '/popup/index.html' });
