@@ -9,7 +9,7 @@ env.backends.onnx.wasm.numThreads = 1;
 env.backends.onnx.wasm.proxy = false;
 
 let recognizer;
-self.onmessage = async ({ data: { id, audio } }) => {
+self.onmessage = async ({ data: { id, audio, draft } }) => {
   try {
     recognizer ??= pipeline('automatic-speech-recognition', 'whisper-tiny.en', {
       device: 'wasm', dtype: 'q8', local_files_only: true
@@ -20,7 +20,7 @@ self.onmessage = async ({ data: { id, audio } }) => {
     const transcribe = await recognizer;
     const result = await transcribe(audio, {
       chunk_length_s: 25, stride_length_s: 3, return_timestamps: false,
-      max_new_tokens: 192
+      max_new_tokens: draft ? 72 : 192
     });
     self.postMessage({ id, text: result.text.trim() });
   } catch (error) {

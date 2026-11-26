@@ -399,7 +399,7 @@ try {
   assert.equal(await composer(`${find}.activeElement.maxLength`), 500);
   assert.equal(await composer(`!!${find}.querySelector('.transcript-tools')`), false);
   assert.equal(await composer(`${find}.querySelector('textarea').value`),
-    '# Dynamics.\n1. Find net force.\n  1. Choose an axis.');
+    '# Dynamics:\n1. Find net force:\n  1. Choose an axis.');
   await pressEditorKey('Escape', 27);
   await until(() => composer(`!${find}?.querySelector('form')`), 'external dictation capture closes with Escape');
   await composer(`globalThis.SpeechRecognition = class {
@@ -715,7 +715,7 @@ try {
   await cdp('Page.bringToFront', {}, library);
   await until(() => evaluate(library, '!!document.querySelector(\'.picture[aria-label="View Voice capture"]\')'), 'dictated capture in library');
   await click('.picture[aria-label="View Voice capture"]');
-  assert.equal(await text('#viewer-body .dictated-heading'), 'Worked example');
+  assert.equal(await text('#viewer-body .dictated-heading'), 'Worked example:');
   assert.equal(await evaluate(library, 'document.querySelector("#viewer-body .dictated-point:last-child").style.getPropertyValue("--point-depth")'), '1');
   await click('[data-close="viewer"]');
   if (speechFixture) {
@@ -730,8 +730,15 @@ try {
     await pressCaptureKey('KeyS');
     await until(() => composer(`${find}?.querySelector('.voice-status')?.textContent.includes('Recording topic')`), 'keyboard capture starts Whisper automatically');
     assert.equal(await composer(`${find}.activeElement.id`), 'sn-topic');
-    await delay(5200);
+    assert.equal(await composer(`${find}.querySelector('.voice-meter').hidden`), false);
+    await until(() => composer(`/ask|country|american/i.test(${find}.querySelector('[data-voice-field="topic"] .voice-draft-text').textContent)`),
+      'live Whisper draft while the microphone is still recording', 25000);
+    if (speechFixture.endsWith('-pause.wav')) {
+      await until(() => composer(`${find}.querySelector('[data-voice-field="topic"]').dataset.settled === 'true'`),
+        'pause refines the draft before the field is finalized', 20000);
+    }
     await pressEditorKey('Tab', 9);
+    assert.equal(await composer(`${find}.querySelector('[data-voice-field="topic"]').hidden`), true);
     await until(() => composer(`${find}.querySelector('.voice-status').textContent.includes('Recording study note')`), 'automatic study note recording');
     assert.equal(await composer(`${find}.activeElement.tagName`), 'TEXTAREA');
     await delay(5700);
@@ -750,11 +757,12 @@ try {
     await until(() => composer(`${find}?.querySelector('.voice-status')?.textContent.includes('Recording topic')`), 'next capture starts Whisper');
     await pressEditorKey('Escape', 27);
     assert.equal(await composer(`${find}.querySelector('.voice-status').dataset.recording`), 'false');
+    assert.equal(await composer(`${find}.querySelector('.voice-meter').hidden`), true);
     await cdp('Input.insertText', { text: 'Typed after stopping.' }, lecture);
     assert.equal(await composer(`${find}.querySelector('#sn-topic').value`), 'Typed after stopping.');
     await pressEditorKey('Escape', 27);
     await until(() => composer(`!${find}?.querySelector('form')`), 'second Escape cancels active capture');
-    console.log('Bundled Whisper transcribed microphone fixture offline and routed both capture fields.');
+    console.log('Bundled Whisper showed a live draft and finalized all three capture fields offline.');
   }
   const { targetId: popupId } = await cdp('Target.createTarget', { url: origin + '/popup/index.html' });
   const popup = await attach(popupId);

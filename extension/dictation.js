@@ -45,11 +45,65 @@
       .filter(Boolean).join(' ');
   }
 
+  const acronyms = /\b(?:osi|tcp|udp|ip|http|https|dns|dhcp|api|cpu|gpu|ram|rom|html|css|sql|usb|lan|wan|url|vpn|ieee)\b/gi;
+  const spokenMarks = {
+    comma: ',', colon: ':', semicolon: ';', period: '.', 'full stop': '.',
+    'question mark': '?', 'exclamation mark': '!', 'exclamation point': '!'
+  };
+  const markPattern = /\b(?:(?:insert\s+)(full stop|question mark|exclamation mark|exclamation point|comma|colon|semicolon|period)|(full stop|question mark|exclamation mark|exclamation point)|(?:comma)(?=\s+(?!is\b|means\b|after\b|before\b|between\b|separates?\b|and\s+colon\b)))[.,!?;:]?/gi;
+
+  function capitalize(value) {
+    if (/^(?:[a-z]\s*[=≈<>≤≥+*/^]|[a-z]\([a-z]\)\s*=)/.test(value)) return value;
+    return value.replace(/^([^\p{L}\p{N}]*)(\p{Ll}[\p{L}\p{M}]*)/u, (match, prefix, word) =>
+      /\p{Lu}/u.test(word) ? match : prefix + word[0].toUpperCase() + word.slice(1));
+  }
+
+  function polishLine(value, endMark) {
+    const protectedText = [];
+    const preserve = /`[^`\n]+`|(?:https?:\/\/|www\.)[^\s]+|\b[\w.+-]+@[\w.-]+\.[a-z]{2,}\b/gi;
+    const clean = value.replace(preserve, token => '\uE000' + (protectedText.push(token) - 1) + '\uE001');
+    let text = clean.replace(markPattern, (_, explicit, other) => spokenMarks[(explicit || other || 'comma').toLowerCase()])
+      .replace(/\bi(?=['’](?:m|ve|ll|d)\b|\s+(?:am|have|will|can|think|want|need|was|would|should|see|know|mean|use|add)\b)/gi, 'I')
+      .replace(/\b(for example|for instance)(?=\s+\p{L})/giu, '$1,').replace(acronyms, term => term.toUpperCase())
+      .replace(/\s+([,.;:!?])/g, '$1').replace(/([,;:!?])(?=\p{L})/gu, '$1 ').trimEnd();
+    // Keep decimals, URLs, existing punctuation, and mixed-case identifiers intact.
+    text = capitalize(text).replace(/([.!?]\s+)(\p{Ll}[\p{L}\p{M}]*)/gu, (match, boundary, word, offset) =>
+      /\b(?:e\.g|i\.e|etc|vs|fig|dr|mr|ms)$/i.test(text.slice(0, offset))
+        ? match : boundary + capitalize(word));
+    if (endMark && /[\p{L}\p{N}\])"”']$/u.test(text)) text += endMark;
+    return text.replace(/\uE000(\d+)\uE001/g, (_, index) => protectedText[Number(index)]);
+  }
+
+  function polishNote(value, defaultPunctuation = true) {
+    const lines = value.split('\n');
+    const lineType = /^(\s*)(?:(#{1,6}|-|\d{1,2}\.) )?(.+)$/;
+    return lines.map((line, index) => {
+      const match = line.match(lineType);
+      if (!match) return line;
+      const [, indent, marker, point] = match;
+      const next = lines[index + 1]?.match(lineType);
+      const heading = marker?.startsWith('#');
+      const introduces = next?.[2] && !next[2].startsWith('#')
+        && (heading || (marker && next[1].length > indent.length));
+      let text = polishLine(point, defaultPunctuation && !heading ? '.' : '');
+      if (introduces && !/[!?:;]$/.test(text)) text = text.replace(/\.$/, '') + ':';
+      return indent + (marker ? marker + ' ' : '') + text;
+    }).join('\n');
+  }
+
+  function formatQuestion(value) {
+    const question = /^(?:who|what|when|where|why|how|which|is|are|can|does|do|did|would|should|will)\b/i.test(value);
+    const text = polishLine(value, question ? '?' : '');
+    return question ? text.replace(/(?<=[\p{L}\p{N}\])])\.$/u, '?') : text;
+  }
+
   function formatTranscript(value, maxLength) {
-    if (!listMarkers(value).match(command)) return value;
+    const hasCommands = listMarkers(value).match(command);
+    if (!hasCommands) return value;
     const field = { value: '', maxLength: Infinity };
     noteWriter(field)(value);
-    return field.value && field.value.length <= maxLength ? field.value : value;
+    const formatted = polishNote(field.value);
+    return formatted && formatted.length <= maxLength ? formatted : value;
   }
 
   function noteWriter(field) {
@@ -200,5 +254,5 @@
     };
   }
 
-  globalThis.ScreenNotesDictation = { savedTopic, matchTopic, formatTranscript, noteWriter, speech };
+  globalThis.ScreenNotesDictation = { savedTopic, matchTopic, formatTranscript, formatQuestion, polishNote, noteWriter, speech };
 })();

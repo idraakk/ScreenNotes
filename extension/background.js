@@ -113,7 +113,7 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   } else if (message.type === 'whisper-setup' && youtube) {
     work = chrome.tabs.create({ url: chrome.runtime.getURL('voice/setup.html'), openerTabId: sender.tab.id }).then(() => {});
   } else if (message.type === 'whisper-control' && youtube
-    && ['start', 'seal', 'transcribe', 'cancel'].includes(message.action) && /^[\da-f-]{36}$/i.test(message.id || '')) {
+    && ['start', 'seal', 'transcribe', 'preview', 'cancel'].includes(message.action) && /^[\da-f-]{36}$/i.test(message.id || '')) {
     work = voiceRequest(message.action, sender.tab.id, message.id);
   } else if (message.type === 'visible-frame' && youtube) {
     work = visibleFrame(sender, message.rect);

@@ -94,7 +94,23 @@
     .primary { padding:9px 22px; }
     .voice-bar { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
     .voice-bar button { font-size:14px; font-weight:650; }
-    .voice-bar button[aria-pressed="true"] { background:#345d48; color:#fffef9; border-color:#345d48; }
+    .voice-meter { display:inline-flex; align-items:center; gap:3px; height:20px; padding-inline:2px; color:#23654b; }
+    .voice-meter i { width:3px; height:12px; border-radius:3px; background:currentColor; transform-origin:center; }
+    .voice-meter i:nth-child(2) { height:18px; animation-delay:120ms; }
+    .voice-meter i:nth-child(3) { animation-delay:240ms; }
+    .voice-draft { margin:7px 0 0; padding:7px 10px; border-left:3px solid #7da38b; background:#e8eee3; color:#293f33; }
+    .voice-draft[data-settled="true"] { border-color:#376b51; }
+    .voice-draft-title { font-size:11px; font-weight:700; letter-spacing:.03em; }
+    .voice-draft-text { margin:2px 0 0; font-size:14px; line-height:1.45; white-space:pre-wrap; max-height:6.2em; overflow:auto; }
+    @media (prefers-reduced-motion:no-preference) {
+      .voice-meter i { animation:voice-wave 800ms ease-in-out infinite alternate; }
+      @keyframes voice-wave { 0%,100% { transform:scaleY(.45); } 50% { transform:scaleY(1); } }
+      .voice-draft[data-settled="false"] .voice-draft-text::after {
+        content:''; display:inline-block; width:2px; height:.9em; margin-left:3px; background:#23654b;
+        animation:voice-caret 900ms steps(1,end) infinite;
+      }
+      @keyframes voice-caret { 50% { opacity:0; } }
+    }
     .voice-status { margin:0; font-size:13px; color:#41594b; overflow-wrap:anywhere; }
     .voice-help { margin:4px 0 12px; font-size:14px; }
     .voice-help p { margin:5px 0; }
@@ -280,6 +296,8 @@
       help, pickerRow, removeBox);
     const body = element('textarea', { maxlength: '4000', rows: '4',
       placeholder: 'What should you remember about this frame?' });
+    const voiceMeter = element('span', { class: 'voice-meter', 'aria-hidden': 'true', hidden: '' },
+      element('i'), element('i'), element('i'));
     const setupButton = element('button', { type: 'button', hidden: '' }, 'Set up microphone');
     const voiceButton = element('button', { type: 'button', 'data-chrome-voice': '', 'aria-pressed': 'false' }, 'Chrome dictation');
     const voiceStatus = element('p', { class: 'voice-status', role: 'status' },
@@ -300,6 +318,13 @@
     folderPicker.addEventListener('change', () => { folder.value = folderPicker.value; });
     const review = element('input', { type: 'checkbox' });
     const prompt = element('input', { maxlength: '500', placeholder: 'e.g. Which force causes the acceleration?' });
+    const drafts = Object.fromEntries(['topic', 'note', 'recall'].map(field => {
+      const title = element('strong', { class: 'voice-draft-title' }, 'Live draft');
+      const text = element('p', { class: 'voice-draft-text' });
+      const box = element('div', { class: 'voice-draft', 'data-voice-field': field, hidden: '' }, title, text);
+      return [field, { box, title, text, timer: undefined }];
+    }));
+    help.before(drafts.topic.box);
     const tags = element('input', { maxlength: '500', placeholder: 'e.g. Practice problem, Chapter 4' });
     const defaultTags = ['Formula', 'Topic introduction', 'Topic description', 'Topic doubt', 'Memorizing details',
       'Worked example', 'Key definition', 'Diagram', 'Common mistake', 'Exam tip'];
@@ -358,9 +383,9 @@
           element('label', {}, 'Folder', folder),
           ...(context.folders.length ? [folderPicker] : []),
           element('label', { class: 'check' }, review, 'Add to review queue')),
-      element('div', { class: 'capture-fields' }, element('div', { class: 'voice-bar' }, setupButton, voiceStatus), topicPanel,
-        element('label', {}, 'Study note ', element('span', {}, '(optional)'), body),
-        element('label', {}, 'Recall question ', element('span', {}, '(optional)'), prompt), voiceHelp, boardPanel));
+      element('div', { class: 'capture-fields' }, element('div', { class: 'voice-bar' }, setupButton, voiceMeter, voiceStatus), topicPanel,
+        element('label', {}, 'Study note ', element('span', {}, '(optional)'), body), drafts.note.box,
+        element('label', {}, 'Recall question ', element('span', {}, '(optional)'), prompt), drafts.recall.box, voiceHelp, boardPanel));
     const form = element('form', { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'sn-title' },
       element('div', { class: 'capture-heading' }, element('header', {}, title, close), element('p', {}, `${note.videoTitle} · ${stamp}`)),
       element('div', { class: 'editor-scroll' }, composer), element('div', {}, error,
@@ -372,20 +397,65 @@
     let drag;
     let previewRequest = 0;
     let spokenTopic = '';
+    let chromeNoteStart;
     const writeNote = dictation.noteWriter(body);
     let voice;
     let voiceMode;
     let lastVoiceField = label;
 
-    function receive(field, alternatives) {
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+    function polishedNote(text) {
+      const formatted = dictation.formatTranscript(text, Infinity);
+      return formatted === text ? dictation.polishNote(text) : formatted;
+    }
+
+    function showDraft(field, transcript, settled = false) {
+      const draft = drafts[field];
+      clearTimeout(draft.timer);
+      draft.box.hidden = !transcript;
+      draft.box.dataset.settled = String(settled);
+      draft.title.textContent = settled ? 'Refined draft' : 'Live draft';
+      const text = !settled ? transcript : field === 'note' ? polishedNote(transcript)
+        : field === 'recall' ? dictation.formatQuestion(transcript) : dictation.matchTopic([transcript], picker.topics);
+      if (text === draft.text.textContent) return;
+      const update = value => {
+        draft.text.textContent = value;
+        draft.text.scrollTop = draft.text.scrollHeight;
+      };
+      if (settled || reducedMotion.matches || !text) { update(text); return; }
+      const words = [...text.matchAll(/\S+\s*/g)];
+      const previous = draft.text.textContent;
+      const firstChange = words.findIndex(word => !previous.startsWith(text.slice(0, word.index + word[0].length)));
+      let index = Math.max(firstChange, words.length - 8);
+      if (index < 0 || firstChange < 0) { update(text); return; }
+      const reveal = () => {
+        update(text.slice(0, words[index].index + words[index][0].length));
+        if (++index < words.length) draft.timer = setTimeout(reveal, 35);
+      };
+      reveal();
+    }
+
+    function receive(field, alternatives, final = false) {
       if (field === 'topic') {
         const choices = alternatives.map(text => [spokenTopic, text.trim()].filter(Boolean).join(' '));
         spokenTopic = dictation.matchTopic(choices, []);
         label.value = dictation.matchTopic(choices, picker.topics).slice(0, label.maxLength);
         updatePicker();
-      } else if (field === 'note') writeNote(alternatives[0] || '');
-      else if (!prompt.disabled) {
+      } else if (field === 'note') {
         const text = alternatives[0]?.trim();
+        if (text && final) {
+          body.value = [body.value.trimEnd(), polishedNote(text)].filter(Boolean).join('\n\n').slice(0, body.maxLength);
+        } else if (text) {
+          if (chromeNoteStart === undefined) {
+            if (body.value.trim()) body.value = body.value.trimEnd() + '\n\n';
+            chromeNoteStart = body.value.length;
+          }
+          writeNote(text);
+        }
+      } else if (!prompt.disabled) {
+        const spoken = alternatives[0]?.trim();
+        const text = spoken && final ? dictation.formatQuestion(spoken) : spoken;
         if (text) {
           const combined = [prompt.value, text].filter(Boolean).join(' ');
           prompt.value = combined.slice(0, prompt.maxLength);
@@ -407,7 +477,8 @@
 
     const engines = {
       whisper: globalThis.ScreenNotesLocalVoice({
-        send, receive,
+        send, receive: (field, alternatives) => receive(field, alternatives, true), showDraft,
+        listening: field => { voiceMeter.hidden = !field; },
         status: text => { voiceStatus.textContent = text; },
         activeChanged: active => { voiceStatus.dataset.recording = String(active); },
         needsPermission: () => { setupButton.hidden = false; }
@@ -488,6 +559,12 @@
     }
 
     function formatStudyNote() {
+      if (chromeNoteStart !== undefined) {
+        const prefix = body.value.slice(0, chromeNoteStart);
+        const dictated = body.value.slice(chromeNoteStart);
+        body.value = (prefix + dictation.polishNote(dictated)).slice(0, body.maxLength);
+        chromeNoteStart = undefined;
+      }
       const formatted = dictation.formatTranscript(body.value, body.maxLength);
       if (formatted !== body.value) body.value = formatted;
     }

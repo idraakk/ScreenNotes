@@ -65,3 +65,9 @@ In 1.3.1, playlist cards use the official cover exposed by YouTube’s public pl
 - Short transitions acknowledge selection and navigation. The operating system motion preference controls entrance and hover transitions. [Carbon motion](https://v10.carbondesignsystem.com/guidelines/motion/overview/)
 - The map pairs color with text, timestamps and native selection menus so even a very short interval is selectable. [W3C use of color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)
 - YouTube supports creator-entered timestamps and automatic chapters. Capture reads the chapter list exposed in the watch page or a timestamped description that meets the published ordering and duration requirements. [YouTube chapters](https://support.google.com/youtube/answer/9884579?hl=en)
+
+
+## Live dictation and note cleanup
+
+- Whisper can produce a draft from overlapping audio windows. ScreenNotes uses a bounded rolling window for drafts and the complete field recording for final text. Drafts yield to final transcription jobs. [Whisper streaming paper](https://aclanthology.org/2023.ijcnlp-demo.3/) [whisper.cpp microphone example](https://github.com/ggml-org/whisper.cpp/tree/master/examples/stream)
+- ScreenNotes uses a separate local formatting pass for lecture headings, numbered points, and punctuation. Spoken punctuation, capitalization of new points, and careful handling of technical text follow the same general transcription patterns described in these sources. [Wispr Flow formatting guide](https://docs.wisprflow.ai/articles/5373093536-how-do-i-use-smart-formatting-and-backtrack) [Formatting ASR transcripts for readability](https://aclanthology.org/N10-1023/)

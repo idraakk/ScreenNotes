@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ScreenNotes",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "description": "Capture YouTube lecture frames and revise them in a visual, playlist-organized library.",
   "minimum_chrome_version": "109",
   "permissions": ["activeTab", "unlimitedStorage", "offscreen"],

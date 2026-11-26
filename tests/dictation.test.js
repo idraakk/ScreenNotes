@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import '../extension/dictation.js';
 
-const { formatTranscript, matchTopic } = globalThis.ScreenNotesDictation;
+const { formatTranscript, formatQuestion, matchTopic, polishNote } = globalThis.ScreenNotesDictation;
 
 test('formats spoken OSI list numbers and preserves item text', () => {
-  const expected = '# The 7 layers of OSI model\n1. application layer\n2. presentation layer\n3. session layer\n4. transport layer\n5. network layer\n6. data link layer\n7. physical layer.';
+  const expected = '# The 7 layers of OSI model:\n1. Application layer.\n2. Presentation layer.\n3. Session layer.\n4. Transport layer.\n5. Network layer.\n6. Data link layer.\n7. Physical layer.';
   const transcript = 'The 7 layers of OSI model 0.1 application layer 0.2 presentation layer 0.3 session layer 0.4 transport layer 0.5 network layer 0.6 data link layer 0.7 physical layer.';
   assert.equal(formatTranscript(transcript, 4000), expected);
   const spoken = transcript.replace(/0\.(\d+)/g, (_, digit) =>
@@ -19,9 +19,19 @@ test('keeps decimal measurements and recognizes explicit nested commands', () =>
     assert.equal(formatTranscript(plain, 4000), plain);
   }
   assert.equal(formatTranscript('Heading one Motion. Point one Speed. Pointer inside one Units. Point two Time.', 4000),
-    '# Motion.\n1. Speed.\n  1. Units.\n2. Time.');
+    '# Motion:\n1. Speed:\n  1. Units.\n2. Time.');
 });
 
 test('dictation reuses the saved topic capitalization', () => {
   assert.equal(matchTopic(['oSI MODEL.'], [{ id: 'osi model', name: 'OSI Model' }]), 'OSI Model');
+});
+
+test('polishes punctuation and acronym casing without rewriting equations, links, or decimals', () => {
+  assert.equal(polishNote('protocols insert colon tcp comma udp comma and dns'), 'Protocols: TCP, UDP, and DNS.');
+  assert.equal(polishNote('for example tcp is reliable. udp is connectionless'), 'For example, TCP is reliable. UDP is connectionless.');
+  assert.equal(polishNote('look at https://example.com/path?tag=osi'), 'Look at https://example.com/path?tag=osi');
+  assert.equal(polishNote('x = 0.25'), 'x = 0.25.');
+  assert.equal(formatQuestion('what does api stand for'), 'What does API stand for?');
+  assert.equal(formatQuestion('why is that question mark'), 'Why is that?');
+  assert.equal(formatQuestion('what does an ip address identify.'), 'What does an IP address identify?');
 });

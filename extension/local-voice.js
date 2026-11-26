@@ -1,5 +1,5 @@
 (() => {
-  globalThis.ScreenNotesLocalVoice = function localVoice({ send, status, receive, activeChanged, needsPermission }) {
+  globalThis.ScreenNotesLocalVoice = function localVoice({ send, status, receive, activeChanged, needsPermission, listening, showDraft }) {
     let target;
     let take;
     let generation = 0;
@@ -13,6 +13,28 @@
       note: 'Recording study note. Press Tab for the recall question.',
       recall: 'Recording recall question. Press Tab to finish or save the capture.'
     };
+
+    function schedulePreview(recording, version, delay = 1400) {
+      recording.previewTimer = setTimeout(async () => {
+        if (version !== generation || take !== recording || target !== recording.field) return;
+        try {
+          const draft = await command('preview', recording.id);
+          if (draft && version === generation && take === recording && target === recording.field) {
+            showDraft(recording.field, draft.text, draft.settled);
+          }
+        } catch { /* A draft failure does not interrupt the final recording. */ }
+        if (version === generation && take === recording && target === recording.field) {
+          schedulePreview(recording, version, 1300);
+        }
+      }, delay);
+    }
+
+    function clearTake(recording) {
+      clearTimeout(recording?.timer);
+      clearTimeout(recording?.previewTimer);
+      listening();
+      if (recording) showDraft(recording.field, '');
+    }
 
     function transcribe(completed, version) {
       pending++;
@@ -37,7 +59,7 @@
         if (version !== generation) return;
         if (take && take.field !== target) {
           const completed = take;
-          clearTimeout(completed.timer);
+          clearTake(completed);
           if (!target) status('Transcribing locally…');
           const ready = await command('seal', completed.id);
           if (version !== generation) {
@@ -71,6 +93,8 @@
         }
         if (!result?.started) throw new Error('Could not start the microphone.');
         status(instructions[recording.field]);
+        listening(recording.field);
+        schedulePreview(recording, version);
         recording.timer = setTimeout(() => {
           target = undefined;
           enqueue();
@@ -78,7 +102,7 @@
       }).catch(error => {
         if (version !== generation) return;
         if (take) command('cancel', take.id).catch(() => {});
-        clearTimeout(take?.timer);
+        clearTake(take);
         take = target = undefined;
         activeChanged(false);
         status(error.message || 'Whisper could not transcribe this recording.');
@@ -102,7 +126,7 @@
       },
       stop() {
         generation++;
-        clearTimeout(take?.timer);
+        clearTake(take);
         if (take) command('cancel', take.id).catch(() => {});
         take = target = undefined;
         pending = 0;

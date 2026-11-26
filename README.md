@@ -24,7 +24,7 @@ To update an unpacked installation, replace the files inside the folder Chrome a
 
 ScreenNotes pauses the lecture and focuses **Topic label** when the capture editor opens.
 
-**Built-in Whisper:** On first use, choose **Set up microphone** and allow access on the ScreenNotes setup page. After that, the capture shortcut starts recording the topic automatically. Say the topic and press **Tab** to record the study note, then **Tab** to dictate a recall question. Press **Tab** again or save to finish. Wait for the recording status before speaking in each field. Transcriptions land in the field where you recorded them. ScreenNotes matches saved topics regardless of case and formats spoken lists and headings automatically. The bundled English model runs offline, with up to one minute per recording.
+**Built-in Whisper:** On first use, choose **Set up microphone** and allow access on the ScreenNotes setup page. After that, the capture shortcut starts recording the topic automatically. Say the topic and press **Tab** to record the study note, then **Tab** to dictate a recall question. Press **Tab** again or save to finish. Wait for the recording status before speaking in each field. A moving meter shows when the microphone is recording. A provisional transcript appears beside the active field as Whisper processes recent audio. During a pause, ScreenNotes applies formatting to that draft. The complete, editable transcript replaces the draft when you move to the next field or save. ScreenNotes matches saved topics regardless of case and formats spoken lists, headings, capitalization, and punctuation. The bundled English model runs offline, with up to one minute per recording.
 
 **Other dictation tools:** Press **Esc** to stop Whisper, speak into the focused field with [Handy](https://github.com/cjpais/Handy) or system dictation, then press **Tab** or save to apply the same study note formatting. The optional **Chrome dictation** control is in **Dictation commands**.
 
@@ -39,6 +39,7 @@ ScreenNotes pauses the lecture and focuses **Topic label** when the capture edit
 | Pointer two, Check units | Return to the main list at point two |
 | Bullet point, Practice again | Unnumbered bullet |
 | New line or new paragraph | Line or paragraph break |
+| Protocols insert colon TCP comma UDP comma and DNS | Protocols: TCP, UDP, and DNS. |
 
 **Esc** stops active dictation and keeps the text already inserted. An unfinished Whisper recording is discarded. Press **Esc** again to cancel the capture. ScreenNotes stores saved text with the capture and discards Whisper audio after processing. Chrome’s optional dictation mode may send audio to its speech recognition service. Commands use English.
 
