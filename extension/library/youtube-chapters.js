@@ -1,4 +1,4 @@
-function initialJson(html, variable) {
+export function initialJson(html, variable) {
   const assignment = new RegExp('(?:\\b' + variable + '|window\\[["\\x27]' + variable
     + '["\\x27]\\])\\s*=\\s*(?=\\{)', 'i').exec(html);
   if (!assignment) return null;

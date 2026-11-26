@@ -1,3 +1,5 @@
+import { initialJson } from './youtube-chapters.js';
+
 const covers = new Map();
 const cdn = /^(?:i\d*\.ytimg\.com|(?:yt3|lh\d+)\.googleusercontent\.com|yt3\.ggpht\.com)$/;
 
@@ -34,24 +36,48 @@ function playlistVideos(content) {
   return [...ids];
 }
 
+function metadata(html, name) {
+  for (const tag of html.match(/<meta\b[^>]*>/gi) || []) {
+    const pairs = [...tag.matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)]
+      .map(([, key, double, single]) => [key.toLowerCase(), double ?? single]);
+    const attrs = Object.fromEntries(pairs);
+    if ((attrs.property || attrs.name) === name) return attrs.content || '';
+  }
+  return '';
+}
+
+function decodeTitle(value) {
+  const named = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', nbsp: ' ' };
+  return value.replace(/&(#x[\da-f]+|#\d+|amp|quot|apos|lt|gt|nbsp);/gi, (entity, key) => {
+    if (key[0] !== '#') return named[key.toLowerCase()] || entity;
+    const code = key[1].toLowerCase() === 'x' ? Number.parseInt(key.slice(2), 16) : Number(key.slice(1));
+    return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : entity;
+  });
+}
+
+function rendererTitle(value) {
+  return typeof value === 'string' ? value : value?.simpleText ?? value?.content
+    ?? value?.runs?.map(run => run.text).join('') ?? '';
+}
+
 export function parsePlaylistPage(html) {
-  const json = /(?:\bytInitialData|window\[["']ytInitialData["']\])\s*=\s*(\{[\s\S]*?\})\s*;?\s*<\/script\s*>/i.exec(html)?.[1];
-  let data;
-  try { if (json) data = JSON.parse(json); } catch { /* Use public share metadata when available. */ }
-  const sidebar = data?.sidebar?.playlistSidebarRenderer?.items?.find(item => item.playlistSidebarPrimaryInfoRenderer)
-    ?.playlistSidebarPrimaryInfoRenderer?.thumbnailRenderer;
+  const data = initialJson(html, 'ytInitialData');
+  const primary = data?.sidebar?.playlistSidebarRenderer?.items?.find(item => item.playlistSidebarPrimaryInfoRenderer)
+    ?.playlistSidebarPrimaryInfoRenderer;
+  const sidebar = primary?.thumbnailRenderer;
   const header = data?.header?.playlistHeaderRenderer?.playlistHeaderBanner?.heroPlaylistThumbnailRenderer;
   const modern = data?.header?.pageHeaderRenderer?.content?.pageHeaderViewModel?.image;
   const image = bestImage(sidebar?.playlistCustomThumbnailRenderer?.thumbnail?.thumbnails)
     || bestImage(modern?.contentPreviewImageViewModel?.image?.sources)
     || bestImage(header?.thumbnail?.thumbnails)
     || bestImage(sidebar?.playlistVideoThumbnailRenderer?.thumbnail?.thumbnails);
-  let shareImage = '';
-  if (!image) {
-    const meta = /<meta\b[^>]*\bproperty\s*=\s*["']og:image["'][^>]*>/i.exec(html)?.[0];
-    shareImage = safeImage(meta && /\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(meta)?.slice(1).find(Boolean));
-  }
-  return { cover: image || shareImage, videos: playlistVideos(data?.contents) };
+  const title = [data?.metadata?.playlistMetadataRenderer?.title, data?.header?.playlistHeaderRenderer?.title,
+    data?.header?.pageHeaderRenderer?.pageTitle, primary?.title]
+    .map(rendererTitle).find(value => value.trim()) || decodeTitle(metadata(html, 'og:title'));
+  const cleanTitle = title.trim().slice(0, 300);
+  return { cover: image || safeImage(metadata(html, 'og:image')), videos: playlistVideos(data?.contents),
+    title: /^(?:YouTube|Playlist|Before you continue to YouTube)$/i.test(cleanTitle) ? '' : cleanTitle };
+
 }
 
 export function playlistCover(id) {

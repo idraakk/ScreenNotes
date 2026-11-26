@@ -125,10 +125,16 @@ test('uses YouTube playlist art and finds related playlist videos', () => {
       { playlistVideoRenderer: { videoId: 'secondvid02' } }, { playlistVideoRenderer: { videoId: 'firstvideo1' } }]
   };
   assert.deepEqual(parsePlaylistPage(`<script>var ytInitialData = ${JSON.stringify(page)};</script>`),
-    { cover: thumb, videos: ['firstvideo1', 'secondvid02'] });
+    { cover: thumb, videos: ['firstvideo1', 'secondvid02'], title: '' });
   assert.equal(parsePlaylistPage('<meta content="https://i.ytimg.com/image?a=1&amp;b=2" property="og:image">').cover,
     'https://i.ytimg.com/image?a=1&b=2');
   assert.equal(parsePlaylistPage('<meta property="og:image" content="https://unknown.example/no">').cover, '');
+  assert.equal(parsePlaylistPage('<meta content="Motion &amp; Forces &#8211; Class 11" property="og:title">').title,
+    'Motion & Forces – Class 11');
+  assert.equal(parsePlaylistPage('<script>var ytInitialData = {"metadata":{"playlistMetadataRenderer":{"title":"Motion & Forces"}}}; boot();</script>').title,
+    'Motion & Forces');
+  assert.equal(lectureFolders([note({ playlistId: 'PL-example', playlistTitle: 'Playlist PL-example' })]).playlists[0].title,
+    'Untitled playlist');
 });
 
 import { parseWatchChapters } from '../extension/library/youtube-chapters.js';

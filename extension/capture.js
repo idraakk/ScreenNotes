@@ -171,9 +171,12 @@
     const panel = [...document.querySelectorAll('ytd-playlist-panel-renderer, ytm-playlist-panel-renderer')]
       .find(node => !node.hidden && node.getClientRects().length > 0);
     const panelLink = playlistId && [...(panel?.querySelectorAll('a[href*="list="]') || [])]
-      .find(link => new URL(link.href, location.href).searchParams.get('list') === playlistId);
+      .find(link => {
+        const target = new URL(link.href, location.href);
+        return target.pathname === '/playlist' && target.searchParams.get('list') === playlistId;
+      });
     const playlistTitle = playlistId && panelLink
-      ? panel.querySelector('#title, .playlist-title, #header-description a')?.textContent.trim() || ''
+      ? (panel.querySelector('#title, .playlist-title')?.textContent.trim() || panelLink.textContent.trim())
       : '';
     const currentItem = panelLink && panel.querySelector('[selected] a[href*="index="], [aria-current="true"] a[href*="index="]');
     const panelIndex = currentItem ? new URL(currentItem.href, location.href).searchParams.get('index') : null;

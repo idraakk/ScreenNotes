@@ -18,7 +18,8 @@ export function lectureFolders(notes) {
         playlist = { id: note.playlistId, title: '', videos: new Map(), count: 0 };
         playlists.set(note.playlistId, playlist);
       }
-      playlist.title = note.playlistTitle || playlist.title;
+      const savedTitle = note.playlistTitle?.trim();
+      if (savedTitle && ![playlist.id, 'Playlist ' + playlist.id].includes(savedTitle)) playlist.title = savedTitle;
       playlist.count++;
       collection = playlist.videos;
     }
@@ -31,7 +32,7 @@ export function lectureFolders(notes) {
   }
   return {
     playlists: [...playlists.values()]
-      .map(item => ({ ...item, title: item.title || `Playlist ${item.id}`, videos: orderedVideos(item.videos) }))
+      .map(item => ({ ...item, title: item.title || 'Untitled playlist', videos: orderedVideos(item.videos) }))
       .sort((a, b) => compare(a.title, b.title) || a.id.localeCompare(b.id))
       .map((item, index) => ({ ...item, number: index + 1, cover: item.videos[0].cover })),
     standalone: orderedVideos(standalone)

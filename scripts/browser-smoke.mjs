@@ -17,7 +17,7 @@ const fixture = `<!doctype html><meta charset="utf-8"><title>Newton’s Laws - Y
 00:20 Acceleration</div></ytd-watch-metadata></ytd-watch-flexy>
 <ytd-watch-metadata><h1><yt-formatted-string>Newton’s Laws</yt-formatted-string></h1></ytd-watch-metadata>
 <ytd-playlist-panel-renderer style="display:block">
-  <a id="title" href="/playlist?list=PL-physics">Physics for Class 11th</a>
+  <a href="/watch?v=physics0011&amp;list=PL-physics">Newton’s Laws</a>
 </ytd-playlist-panel-renderer>
 <div id="movie_player"><video controls muted style="width:640px;height:360px"></video></div>
 <aside style="position:absolute;left:665px;top:20px;background:#ff0080;padding:30px">Suggested videos</aside>
@@ -172,6 +172,7 @@ try {
   const thumbnail = (await readFile(resolve('extension/assets/icon128.png'))).toString('base64');
   const officialCover = 'https://yt3.googleusercontent.com/screennotes-playlist-fixture';
   const playlistDocument = `<script>var ytInitialData = ${JSON.stringify({
+    metadata: { playlistMetadataRenderer: { title: 'Physics for Class 11th' } },
     header: { playlistHeaderRenderer: { playlistHeaderBanner: { heroPlaylistThumbnailRenderer: {
       thumbnail: { thumbnails: [{ url: officialCover, width: 640 }] }
     } } } },

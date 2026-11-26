@@ -37,6 +37,8 @@ const historyKey = 'screenNotesNavigation';
 if (history.state?.[historyKey]) Object.assign(state, history.state[historyKey]);
 refs.search.value = state.query;
 let library = [];
+const playlistTitles = new Map();
+const requestedPlaylistTitles = new Set();
 let libraryReady = false;
 let topics = [];
 let topicPalette = new Map();
@@ -261,9 +263,23 @@ function redraw() {
 }
 
 function render() {
-  const data = state.demo ? sampleNotes : library;
+  const data = state.demo ? sampleNotes : library.map(note => {
+    const title = playlistTitles.get(note.playlistId);
+    return title && title !== note.playlistTitle ? { ...note, playlistTitle: title } : note;
+  });
   topicPalette = topicColors(state.demo ? data.map(note => note.topicId) : topics.map(topic => topic.id));
   const tree = lectureFolders(data);
+  if (!state.demo) {
+    for (const { id } of tree.playlists) {
+      if (requestedPlaylistTitles.has(id)) continue;
+      requestedPlaylistTitles.add(id);
+      playlistCover(id).then(metadata => {
+        if (!metadata?.title || metadata.title === id || metadata.title === 'Playlist ' + id) return;
+        playlistTitles.set(id, metadata.title);
+        if (!state.demo) render();
+      });
+    }
+  }
   const playlists = new Map(tree.playlists.map(item => [item.id, item]));
   let favorites = 0;
   let labeled = 0;
@@ -768,7 +784,7 @@ async function showViewer(direction = 0) {
   refs['viewer-count'].textContent = `${index + 1} / ${scope.length}`;
   refs['viewer-title'].textContent = title(note);
   refs['viewer-source'].textContent = [`#${note.serial}`, note.videoTitle, formatTime(note.time),
-    note.playlistTitle, note.folderName].filter(Boolean).join(' · ');
+    playlistTitles.get(note.playlistId) || (note.playlistTitle && ![note.playlistId, 'Playlist ' + note.playlistId].includes(note.playlistTitle) ? note.playlistTitle : ''), note.folderName].filter(Boolean).join(' · ');
   refs['viewer-body'].textContent = note.body;
   refs['viewer-note'].hidden = !note.body;
   refs['viewer-topic'].replaceChildren(topicChip(note));
