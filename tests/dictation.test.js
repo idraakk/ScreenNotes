@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import '../extension/dictation.js';
 
-const { formatTranscript, formatQuestion, matchTopic, polishNote } = globalThis.ScreenNotesDictation;
+const { formatTranscript, formatQuestion, matchTopic, polishNote, formatDictatedNote } = globalThis.ScreenNotesDictation;
 
 test('formats spoken OSI list numbers and preserves item text', () => {
   const expected = '# The 7 layers of OSI model:\n1. Application layer.\n2. Presentation layer.\n3. Session layer.\n4. Transport layer.\n5. Network layer.\n6. Data link layer.\n7. Physical layer.';
@@ -34,4 +34,29 @@ test('polishes punctuation and acronym casing without rewriting equations, links
   assert.equal(formatQuestion('what does api stand for'), 'What does API stand for?');
   assert.equal(formatQuestion('why is that question mark'), 'Why is that?');
   assert.equal(formatQuestion('what does an ip address identify.'), 'What does an IP address identify?');
+});
+
+test('infers ordering, counted sublists and named sections from natural speech', () => {
+  assert.equal(formatDictatedNote('Three network layers: first application. Second transport. Finally, network.'),
+    '# Three network layers:\n1. Application.\n2. Transport.\n3. Network.');
+  assert.equal(formatDictatedNote('Three network layers. One, application. Two, transport. Three, network.'),
+    '# Three network layers:\n1. Application.\n2. Transport.\n3. Network.');
+  assert.equal(formatDictatedNote('There are three layers one application two transport three network'),
+    '# There are three layers:\n1. Application.\n2. Transport.\n3. Network.');
+  assert.equal(formatDictatedNote('The main idea is that force changes momentum. To sum up check the direction.'),
+    '## Main idea\n\nForce changes momentum.\n\n## Summary\n\nCheck the direction.');
+  assert.equal(formatDictatedNote('First transport has two protocols: TCP and UDP. Second network handles routing.'),
+    '1. Transport has two protocols:\n  - TCP.\n  - UDP.\n2. Network handles routing.');
+  assert.equal(formatDictatedNote('Definition of inertia: resistance to change. For example, a book stays at rest.'),
+    '## Definition of inertia\n\nResistance to change.\n\n## Example\n\nA book stays at rest.');
+  assert.equal(formatDictatedNote('The first law describes inertia. The second law relates force to acceleration.'),
+    'The first law describes inertia. The second law relates force to acceleration.');
+  assert.equal(formatDictatedNote('Start by opening the editor, then write a note, and finally save it.'),
+    '1. Start by opening the editor.\n2. Write a note.\n3. Save it.');
+});
+
+test('uses repeated vocabulary to group long prose across a strong topic shift', () => {
+  const mechanics = 'The spring stretches when a force pulls on the spring. The spring stores elastic energy during extension. Stretching the spring changes its length.';
+  const networks = 'A router forwards network packets between different addresses. Network packets carry destination addresses across the router. A routing table tells the router where to send each packet.';
+  assert.equal(formatDictatedNote(mechanics + ' ' + networks), mechanics + '\n\n' + networks);
 });

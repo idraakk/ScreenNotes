@@ -5,7 +5,7 @@ allow.addEventListener('click', async () => {
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     stream.getTracks().forEach(track => track.stop());
-    status.textContent = 'Microphone ready. Return to your YouTube tab. Dictation will start in the capture editor.';
+    status.textContent = 'Microphone ready. Return to the capture editor and hold Q to dictate.';
   } catch {
     status.textContent = 'Chrome could not access your microphone. Check microphone permissions and your selected input device, then try again.';
     allow.disabled = false;

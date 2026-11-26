@@ -71,3 +71,8 @@ In 1.3.1, playlist cards use the official cover exposed by YouTube’s public pl
 
 - Whisper can produce a draft from overlapping audio windows. ScreenNotes uses a bounded rolling window for drafts and the complete field recording for final text. Drafts yield to final transcription jobs. [Whisper streaming paper](https://aclanthology.org/2023.ijcnlp-demo.3/) [whisper.cpp microphone example](https://github.com/ggml-org/whisper.cpp/tree/master/examples/stream)
 - ScreenNotes uses a separate local formatting pass for lecture headings, numbered points, and punctuation. Spoken punctuation, capitalization of new points, and careful handling of technical text follow the same general transcription patterns described in these sources. [Wispr Flow formatting guide](https://docs.wisprflow.ai/articles/5373093536-how-do-i-use-smart-formatting-and-backtrack) [Formatting ASR transcripts for readability](https://aclanthology.org/N10-1023/)
+
+
+## Formatting natural lecture dictation
+
+ScreenNotes recognizes enumeration cues and counted sublists, uses sentence boundaries to identify named sections, and compares repeated vocabulary across adjacent sentence windows before separating longer paragraphs. The lexical comparison is a conservative adaptation of the cohesion idea in TextTiling. It adds structure without generating summaries or calling an additional model. [TextTiling](https://aclanthology.org/J97-1003/) [Discourse cue research](https://aclanthology.org/2017.dnd-8.13/) [Wispr Flow formatting guide](https://docs.wisprflow.ai/articles/5373093536-how-do-i-use-smart-formatting-and-backtrack)

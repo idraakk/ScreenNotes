@@ -143,116 +143,145 @@
     };
   }
 
-  function speech({ Recognition, status, receive, activeChanged, failed }) {
-    let current;
-    let target;
-    let session = true;
-    let finishing;
-    const errors = {
-      'not-allowed': 'Microphone permission is blocked. Allow it in Chrome, then enable dictation again.',
-      'service-not-allowed': 'Chrome’s recognition service is unavailable in this context.',
-      'audio-capture': 'Chrome could not find an available microphone.',
-      'no-speech': 'No speech heard. Select Enable dictation to try again.',
-      network: 'Chrome could not reach its speech recognition service.'
-    };
+  const ordinalWords = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
+  const orderCue = /\b(first(?:ly)?|second(?:ly)?|third(?:ly)?|fourth(?:ly)?|fifth|sixth|seventh|eighth|ninth|tenth|finally|lastly)\b[\s,.:–—-]*/gi;
+  const modifiedNoun = /^(?:law|time|year|day|week|order|derivative|attempt|edition|century|generation|person|place|semester|degree|half)s?\b/i;
+  const sectionCue = /(?:^|(?<=[.!?])\s+)(?:(definition(?: of [\p{L}\p{N}'’ -]{1,44})?|examples?|key (?:idea|takeaway)|summary|in summary|for example)\s*[:,]\s+|(?:the\s+)?(main idea|key idea|key takeaway)\s+is(?:\s+that)?\s+|(to sum up)[,\s]+)/giu;
+  const sentenceSplitter = new Intl.Segmenter('en', { granularity: 'sentence' });
+  const stopWords = new Set('about above after also and been before being both came come could does down each from have here into just like made make many more most much must only onto other over same said some such than that them then there these they this those through thus under upon very were what when where which while will with would your'.split(' '));
 
-    function start(field) {
-      if (!session || !field) return;
-      const recognition = new Recognition();
-      current = recognition;
-      recognition.lang = /^en\b/i.test(navigator.language) ? navigator.language : 'en-US';
-      recognition.continuous = true;
-      recognition.interimResults = true;
-      recognition.maxAlternatives = field === 'topic' ? 3 : 1;
-      let receivedFinal = false;
-      status('Starting microphone…');
-      recognition.onstart = () => {
-        if (current === recognition) status(field === 'topic' ? 'Listening for your topic label…' : 'Listening for your study note…');
-      };
-      recognition.onresult = event => {
-        if (current !== recognition) return;
-        const interim = [];
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const result = event.results[i];
-          if (result.isFinal) {
-            receivedFinal = true;
-            receive(field, Array.from(result, item => item.transcript));
-          } else if (result[0]?.transcript) interim.push(result[0].transcript.trim());
-        }
-        if (interim.length) status(interim.join(' '));
-        else status(field === 'topic' ? 'Listening for your topic label…' : 'Listening for your study note…');
-      };
-      recognition.onerror = event => {
-        if (current !== recognition || (event.error === 'aborted' && finishing)) return;
-        if (target !== field && event.error === 'no-speech') return;
-        target = undefined;
-        activeChanged(false);
-        failed();
-        status(errors[event.error] || 'Dictation stopped. Select Enable dictation to try again.');
-      };
-      recognition.onend = () => {
-        if (current !== recognition) return;
-        current = undefined;
-        if (finishing) { finishing(); return; }
-        if (target && (target !== field || receivedFinal)) start(target);
-        else if (target) {
-          target = undefined;
-          activeChanged(false);
-          failed();
-          status('Microphone stopped. Select Enable dictation to try again.');
-        }
-      };
-      try { recognition.start(); }
-      catch {
-        current = target = undefined;
-        activeChanged(false);
-        failed();
-        status('The microphone could not start. You can continue typing.');
+  function wordsIn(text) {
+    return new Set((text.toLowerCase().match(/[a-z]{4,}/g) || [])
+      .filter(word => !stopWords.has(word)).map(word => word.replace(/(?:ing|ed|s)$/, '')));
+  }
+
+  function shared(a, b) {
+    return [...a].filter(word => b.has(word)).length;
+  }
+
+  function splitByTopic(text) {
+    const sentences = [...sentenceSplitter.segment(text)].map(({ segment }) => segment.trim());
+    const split = [];
+    let start = 0;
+    for (let cut = 3; cut <= sentences.length - 3; cut++) {
+      if (cut - start < 3) continue;
+      const before = sentences.slice(cut - 3, cut);
+      const after = sentences.slice(cut, cut + 3);
+      const left = wordsIn(before.join(' '));
+      const right = wordsIn(after.join(' '));
+      if (left.size < 8 || right.size < 8 || shared(left, right) / Math.min(left.size, right.size) > .12) continue;
+      const repeats = group => shared(wordsIn(group[0]), wordsIn(group.slice(1).join(' ')))
+        + shared(wordsIn(group[1]), wordsIn(group[2]));
+      if (repeats(before) < 2 || repeats(after) < 2) continue;
+      split.push(sentences.slice(start, cut).join(' '));
+      start = cut;
+    }
+    return split.length ? [...split, sentences.slice(start).join(' ')].join('\n\n') : text;
+  }
+
+  function listParts(text) {
+    return text.split(/,\s*(?:and\s+)?|\s+and\s+/i).map(part => part.trim());
+  }
+
+  function nestedItems(text) {
+    const included = text.match(/^(.+\b(?:has|contains|includes|consists of)\s+(\w+)\s+[^:!?\n]{0,45}):\s*(.+)$/i);
+    if (!included) return text;
+    const items = listParts(included[3]);
+    if (items.length < 2 || items.length !== number(included[2]) || items.some(item => !item || /[.!?]\s+/.test(item))) return text;
+    return included[1] + ':\n' + items.map(item => '  - ' + item).join('\n');
+  }
+
+  function numberedList(intro, items) {
+    const cleanIntro = intro.trim().replace(/[,.:;]+$/, '');
+    const heading = cleanIntro && cleanIntro.length <= 100 && !/[.?!]\s+/.test(cleanIntro);
+    return [heading ? '# ' + cleanIntro + ':' : intro.trim(), ...items.map((item, index) => (index + 1) + '. ' + nestedItems(item))]
+      .filter(Boolean).join('\n');
+  }
+
+  function inferredList(text) {
+    const cardinal = new RegExp('(?:^|[.!?;:]\\s+|,\\s+)(' + numeral + ')[,.)]\\s+', 'gi');
+    const counters = [...text.matchAll(cardinal)];
+    if (counters.length >= 3 && counters.every((marker, index) => number(marker[1]) === index + 1)) {
+      const title = text.slice(0, counters[0].index).trim();
+      const items = counters.map((marker, index) => text.slice(marker.index + marker[0].length,
+        counters[index + 1]?.index).trim());
+      if (items.every(item => /\p{L}/u.test(item)) && (!title || /\b(?:points?|types?|parts?|layers?|stages?|steps?|reasons?|examples?)\b/i.test(title))) {
+        return numberedList(title, items);
       }
     }
 
-    return {
-      get active() { return Boolean(target); },
-      use(field) {
-        if (target === field) return;
-        target = field;
-        activeChanged(true);
-        if (current) current.stop();
-        else start(field);
-      },
-      stop() {
-        const recognition = current;
-        current = target = undefined;
-        recognition?.abort();
-        finishing?.();
-        activeChanged(false);
-        status('Dictation off.');
-      },
-      finish() {
-        if (!current) return Promise.resolve();
-        target = undefined;
-        return new Promise(resolve => {
-          const timer = setTimeout(() => {
-            const recognition = current;
-            current = undefined;
-            recognition?.abort();
-            finishing();
-          }, 1100);
-          finishing = () => {
-            clearTimeout(timer);
-            finishing = undefined;
-            activeChanged(false);
-            resolve();
-          };
-          current.stop();
-        });
-      },
-      destroy() {
-        session = false;
-        this.stop();
+    const leadCount = text.match(new RegExp('^((?:there are|we have|the following)\\s+(' + numeral
+      + ')\\s+(?:points?|types?|parts?|layers?|stages?|steps?|reasons?|examples?))\\b', 'i'));
+    if (leadCount && number(leadCount[2]) >= 3) {
+      const list = text.slice(leadCount[0].length).trim().replace(/^[:,.]\s*/, '');
+      const plainCounters = [...list.matchAll(new RegExp('\\b(' + numeral + ')\\s+', 'gi'))];
+      if (plainCounters.length === number(leadCount[2]) && plainCounters[0].index === 0
+        && plainCounters.every((cue, index) => number(cue[1]) === index + 1)) {
+        const items = plainCounters.map((cue, index) =>
+          list.slice(cue.index + cue[0].length, plainCounters[index + 1]?.index).trim());
+        if (items.every(item => /^\p{L}/u.test(item) && !/^(?:of|and|or|to|times|degrees|meters|minutes)\b/i.test(item))) {
+          return numberedList(leadCount[1], items);
+        }
       }
-    };
+    }
+
+    const cues = [...text.matchAll(orderCue)].filter(cue => !modifiedNoun.test(text.slice(cue.index + cue[0].length)));
+    const first = cues.findIndex(cue => /^first(?:ly)?$/i.test(cue[1]));
+    const sequence = first < 0 ? [] : cues.slice(first);
+    if (first >= 0 && sequence.length >= 2) {
+      const lead = text.slice(0, sequence[0].index).trim();
+      const items = sequence.map((cue, index) => text.slice(cue.index + cue[0].length, sequence[index + 1]?.index).trim());
+      const ordered = sequence.every((cue, index) => {
+        const term = cue[1].toLowerCase().replace(/ly$/, '');
+        return term === ordinalWords[index] || (index === sequence.length - 1 && /^(?:finally|lastly)$/i.test(cue[1]));
+      });
+      if (ordered && items.every(item => /\p{L}/u.test(item))
+        && (!lead || /[:.!?]$/.test(lead) || /\b(?:steps?|points?|types?|parts?|reasons?|layers?|stages?|examples?)\b/i.test(lead))) {
+        return numberedList(lead, items);
+      }
+    }
+
+    const counted = text.match(/^((?:there are|the|we (?:need|have)|(?:it )?(?:includes|consists of))\s+(\w+)\b[^:!?\n]{0,75})\s*:\s*(.+)$/i);
+    if (counted && /\b(?:examples?|types?|parts?|layers?|components?|steps?|points?|reasons?|stages?)\b/i.test(counted[1])) {
+      const parts = listParts(counted[3]);
+      if (parts.length >= 2 && parts.length === number(counted[2]) && parts.every(part => part.trim() && !/[.!?]\s+/.test(part))) {
+        return numberedList(counted[1], parts);
+      }
+    }
+
+    const procedure = text.match(/^(start by\s+.+?)\s*[,.;]?\s+then\s+(.+?)\s*[,.;]?\s+(?:and\s+)?finally\s+(.+)$/i);
+    if (procedure) return numberedList('', procedure.slice(1));
+
+    const bullets = text.match(/^(.{3,90}\b(?:include|includes|such as|consists of))\s*:\s*(.+)$/i);
+    if (bullets) {
+      const items = listParts(bullets[2]);
+      if (items.length >= 3 && items.every(item => /^\p{L}/u.test(item) && !/[.!?]\s+/.test(item))) {
+        return '# ' + bullets[1] + ':\n' + items.map(item => '- ' + item).join('\n');
+      }
+    }
+    return splitByTopic(text);
   }
 
-  globalThis.ScreenNotesDictation = { savedTopic, matchTopic, formatTranscript, formatQuestion, polishNote, noteWriter, speech };
+  function formatDictatedNote(value) {
+    const cleaned = value.trim().replace(/^(?:(?:um+|uh+|erm)[,\s]+)+/i, '');
+    if (!cleaned) return '';
+    const explicit = formatTranscript(cleaned, Infinity);
+    if (explicit !== cleaned) return explicit;
+
+    const sections = [];
+    let offset = 0;
+    for (const cue of cleaned.matchAll(sectionCue)) {
+      const preceding = cleaned.slice(offset, cue.index).trim();
+      if (preceding) sections.push(inferredList(preceding));
+      const heading = cue[1] || cue[2] || cue[3];
+      const name = /^for example$/i.test(heading) ? 'Example' : /^(?:in summary|to sum up)$/i.test(heading) ? 'Summary' : heading;
+      sections.push('## ' + name);
+      offset = cue.index + cue[0].length;
+    }
+    const remainder = cleaned.slice(offset).trim();
+    if (remainder) sections.push(inferredList(remainder));
+    return polishNote(sections.join('\n\n'));
+  }
+
+  globalThis.ScreenNotesDictation = { savedTopic, matchTopic, formatTranscript, formatQuestion, polishNote, formatDictatedNote };
 })();
