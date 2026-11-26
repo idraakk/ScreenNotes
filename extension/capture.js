@@ -3,6 +3,8 @@
   let capturing = false;
   let toast;
   let toastTimer;
+  let voiceMode;
+  const dictation = globalThis.ScreenNotesDictation;
 
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(`
@@ -91,6 +93,14 @@
     footer { margin:0; padding:10px 24px; background:#efefe3; }
     .error { margin-inline:24px; }
     .primary { padding:9px 22px; }
+    .voice-bar { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+    .voice-bar button { font-size:14px; font-weight:650; }
+    .voice-bar button[aria-pressed="true"] { background:#345d48; color:#fffef9; border-color:#345d48; }
+    .voice-status { margin:0; font-size:13px; color:#41594b; overflow-wrap:anywhere; }
+    .voice-help { margin:4px 0 12px; font-size:14px; }
+    .voice-help p { margin:5px 0; }
+    .transcript-tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:8px; }
+    .transcript-tools button { font-size:14px; }
     .selection { border-color:#ffe195; }
     @media (prefers-reduced-motion:no-preference) {
       form { animation:appear .18s ease-out; }
@@ -232,6 +242,8 @@
         const { left, top, right, bottom } = video.getBoundingClientRect();
         data = await send({ type: 'visible-frame', rect: { left, top, right, bottom, width: innerWidth, height: innerHeight } });
       }
+      if (location.href !== origin) throw new Error('The video changed during capture. Try again.');
+      video.pause();
       const [picker, context] = await Promise.all([
         send({ type: 'list-topics' }).catch(() => ({ topics: [], lastTopicId: '', unavailable: true })),
         send({ type: 'capture-context', videoId: note.videoId }).catch(() => ({ folders: [], recent: [] }))
@@ -246,6 +258,7 @@
   }
 
   function compose(note, data, snip, picker, context) {
+    const recognition = globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;
     const previousFocus = document.activeElement;
     const image = element('img', { src: data, alt: 'Captured video frame', draggable: 'false' });
     const selection = element('div', { class: 'selection', 'aria-hidden': 'true' });
@@ -270,6 +283,38 @@
       help, pickerRow, removeBox);
     const body = element('textarea', { maxlength: '4000', rows: '4',
       placeholder: 'What should you remember about this frame?' });
+    const whisperButton = element('button', { type: 'button', 'aria-pressed': 'false' }, 'Record with Whisper');
+    const setupButton = element('button', { type: 'button', hidden: '' }, 'Set up microphone');
+    const voiceButton = element('button', { type: 'button', 'data-chrome-voice': '', 'aria-pressed': 'false' }, 'Chrome dictation');
+    const voiceStatus = element('p', { class: 'voice-status', role: 'status' },
+      'Whisper transcribes offline. Finish recording to add the text.');
+    voiceButton.hidden = !recognition;
+    const voiceHelp = element('details', { class: 'voice-help' }, element('summary', {}, 'Dictation commands'),
+      element('p', {}, 'Say “heading one” or “heading two”, then the heading text.'),
+      element('p', {}, 'Say “pointer one” for a numbered point. Say “pointer inside one” for its first subpoint. Repeat “inside” to go deeper.'),
+      element('p', {}, 'Say “bullet point”, “new line”, or “new paragraph”. Press Tab from the topic to the note. Esc stops dictation.'),
+      element('p', {}, 'Commands are in English. Review the transcript before saving.'));
+    if (recognition) voiceHelp.append(element('p', {}, 'Chrome dictation may process audio online.'), voiceButton);
+    voiceHelp.append(element('p', {},
+      'For offline speech, use Handy’s shortcut while the topic or note field is focused. Then choose Format spoken commands to structure the note.'));
+    const formatButton = element('button', { type: 'button' }, 'Format spoken commands');
+    const formatStatus = element('p', { class: 'voice-status', role: 'status' });
+    const transcriptTools = element('div', { class: 'transcript-tools' }, formatButton, formatStatus);
+    formatButton.addEventListener('click', () => {
+      const { selectionStart, selectionEnd, value, maxLength } = body;
+      const selected = selectionStart !== selectionEnd;
+      const start = selected ? selectionStart : 0;
+      const end = selected ? selectionEnd : value.length;
+      const transcript = value.slice(start, end);
+      const formatted = dictation.formatTranscript(transcript, maxLength - (value.length - transcript.length));
+      if (formatted === transcript) {
+        formatStatus.textContent = 'No changes to format.';
+        return;
+      }
+      body.setRangeText(formatted, start, end, 'end');
+      body.focus();
+      formatStatus.textContent = 'Study note formatted.';
+    });
     const caption = element('input', { maxlength: '120', placeholder: 'A short title for this screenshot' });
     const folder = element('input', { maxlength: '80', placeholder: 'Type a folder name' });
     const folderPicker = element('select', { 'aria-label': 'Choose an existing folder' },
@@ -337,8 +382,8 @@
           ...(context.folders.length ? [folderPicker] : []),
           element('label', { class: 'check' }, review, 'Add to review queue'),
           element('label', {}, 'Recall question', prompt)),
-      element('div', { class: 'capture-fields' }, topicPanel,
-        element('label', {}, 'Study note ', element('span', {}, '(optional)'), body), boardPanel));
+      element('div', { class: 'capture-fields' }, element('div', { class: 'voice-bar' }, whisperButton, setupButton, voiceStatus), topicPanel,
+        element('label', {}, 'Study note ', element('span', {}, '(optional)'), body), transcriptTools, voiceHelp, boardPanel));
     const form = element('form', { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'sn-title' },
       element('div', { class: 'capture-heading' }, element('header', {}, title, close), element('p', {}, `${note.videoTitle} · ${stamp}`)),
       element('div', { class: 'editor-scroll' }, composer), element('div', {}, error,
@@ -349,6 +394,78 @@
     let crop = { ...fullFrame };
     let drag;
     let previewRequest = 0;
+    let spokenTopic = '';
+    const writeNote = dictation.noteWriter(body);
+    let voice;
+    let lastVoiceField = label;
+
+    function receive(field, alternatives) {
+      if (field === 'topic') {
+        const choices = alternatives.map(text => [spokenTopic, text.trim()].filter(Boolean).join(' '));
+        spokenTopic = dictation.matchTopic(choices, []);
+        label.value = dictation.matchTopic(choices, picker.topics).slice(0, label.maxLength);
+        updatePicker();
+      } else writeNote(alternatives[0] || '');
+    }
+
+    function voiceOptions(button, title, stopTitle) {
+      return {
+        status: text => { voiceStatus.textContent = text; },
+        failed: () => { voiceMode = undefined; },
+        receive,
+        activeChanged: active => {
+          button.textContent = active ? stopTitle : title;
+          button.setAttribute('aria-pressed', String(active));
+        }
+      };
+    }
+
+    const engines = {
+      whisper: globalThis.ScreenNotesLocalVoice({
+        send, ...voiceOptions(whisperButton, 'Record with Whisper', 'Finish dictation'),
+        needsPermission: () => { setupButton.hidden = false; }
+      }),
+      chrome: recognition && dictation.speech({
+        Recognition: recognition, ...voiceOptions(voiceButton, 'Chrome dictation', 'Stop Chrome dictation')
+      })
+    };
+
+    function chooseVoice(mode) {
+      if (voiceMode === mode && voice?.active) {
+        voiceMode = undefined;
+        if (mode === 'whisper') voice.finish();
+        else voice.stop();
+        return;
+      }
+      voice?.stop();
+      voiceMode = mode;
+      voice = engines[mode];
+      spokenTopic = '';
+      lastVoiceField.focus();
+      voice.use(lastVoiceField === label ? 'topic' : 'note');
+    }
+
+    whisperButton.addEventListener('click', () => chooseVoice('whisper'));
+    voiceButton.addEventListener('click', () => chooseVoice('chrome'));
+    setupButton.addEventListener('click', () => {
+      send({ type: 'whisper-setup' }).then(() => { setupButton.hidden = true; })
+        .catch(error => { voiceStatus.textContent = error.message; });
+    });
+    const stopWhenHidden = () => {
+      if (document.hidden && voice?.active) {
+        voiceMode = undefined;
+        voice.stop();
+      }
+    };
+    document.addEventListener('visibilitychange', stopWhenHidden);
+    for (const [field, name] of [[label, 'topic'], [body, 'note']]) {
+      field.addEventListener('focus', () => {
+        if (field === label && lastVoiceField !== label) spokenTopic = '';
+        lastVoiceField = field;
+        if (voice?.active) voice.use(name);
+      });
+    }
+
 
     async function showEarlier() {
       const request = ++previewRequest;
@@ -377,8 +494,15 @@
     boardPanel.addEventListener('toggle', () => { if (boardPanel.open) showEarlier(); });
 
     function currentTopic() {
-      const name = label.value.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
-      return picker.topics.find(topic => topic.id === name);
+      return dictation.savedTopic(label.value, picker.topics);
+    }
+
+    function useSavedTopic() {
+      const topic = currentTopic();
+      if (topic && label.value !== topic.name) {
+        label.value = topic.name;
+        updatePicker();
+      }
     }
 
     function updatePicker() {
@@ -398,7 +522,7 @@
               : 'Type a new topic label or leave this blank.';
     }
 
-    label.addEventListener('input', updatePicker);
+    label.addEventListener('input', () => { spokenTopic = ''; updatePicker(); });
     clear.addEventListener('click', () => {
       label.value = '';
       updatePicker();
@@ -487,6 +611,8 @@
     draw();
 
     function dismiss(restoreFocus = true) {
+      document.removeEventListener('visibilitychange', stopWhenHidden);
+      for (const engine of Object.values(engines)) engine?.destroy();
       host.remove();
       editor = undefined;
       if (restoreFocus && previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
@@ -495,12 +621,26 @@
     close.addEventListener('click', () => { if (!saving) dismiss(); });
     form.addEventListener('keydown', event => {
       event.stopPropagation();
-      if (event.key === 'Escape' && !saving) { event.preventDefault(); dismiss(); }
+      if (event.key === 'Escape' && !saving) {
+        event.preventDefault();
+        if (event.repeat) return;
+        if (voice?.active) {
+          voiceMode = undefined;
+          voice.stop();
+        } else dismiss();
+        return;
+      }
       if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
         event.preventDefault();
         if (!saving && !removing) form.requestSubmit();
       }
       if (event.key === 'Tab') {
+        if (!event.shiftKey && root.activeElement === label) {
+          event.preventDefault();
+          useSavedTopic();
+          body.focus();
+          return;
+        }
         const focusable = [...form.querySelectorAll('button, input, textarea, select, summary')].filter(
           node => !node.disabled && node.getClientRects().length > 0);
         const next = event.shiftKey ? focusable.at(-1) : focusable[0];
@@ -515,6 +655,8 @@
       saving = save.disabled = close.disabled = toggle.disabled = true;
       error.hidden = true;
       try {
+        await voice?.finish();
+        useSavedTopic();
         if (snip) await image.decode();
         await send({ type: 'save-capture', topic: label.value, folder: folder.value, mode: destination.value,
           targetId: earlier.value, note: { ...note, label: caption.value, body: body.value, prompt: prompt.value, review: review.checked,
@@ -528,7 +670,9 @@
         saving = save.disabled = close.disabled = toggle.disabled = false;
       }
     });
-    (snip ? toggle : last ? body : label).focus();
+    label.focus();
+    label.select();
+    if (voiceMode && engines[voiceMode]) chooseVoice(voiceMode);
   }
 
   function formatCaptureTime(time) {

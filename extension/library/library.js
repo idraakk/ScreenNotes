@@ -763,6 +763,34 @@ function renderVersions(versions) {
   }));
 }
 
+function showStudyNote(container, text) {
+  const heading = /^(#{1,6}) (.+)$/;
+  const point = /^( *)(?:(\d+)\. |(-) )(.+)$/;
+  const lines = text.split('\n');
+  if (!lines.some(line => heading.test(line) || point.test(line))) {
+    container.textContent = text;
+    return;
+  }
+
+  const fragment = document.createDocumentFragment();
+  for (const line of lines) {
+    const title = heading.exec(line);
+    const item = point.exec(line);
+    if (title) {
+      fragment.append(node('div', { class: 'dictated-heading', role: 'heading',
+        'aria-level': String(title[1].length + 3) }, title[2]));
+    } else if (item) {
+      const block = node('div', { class: 'dictated-point' },
+        node('span', {}, item[2] ? item[2] + '.' : '•'), node('span', {}, item[4]));
+      block.style.setProperty('--point-depth', String(Math.min(8, Math.floor(item[1].length / 2))));
+      fragment.append(block);
+    } else {
+      fragment.append(node('div', {}, line || '\u00a0'));
+    }
+  }
+  container.replaceChildren(fragment);
+}
+
 async function showViewer(direction = 0) {
   const version = ++viewerVersion;
   const scope = viewerRows();
@@ -785,7 +813,7 @@ async function showViewer(direction = 0) {
   refs['viewer-title'].textContent = title(note);
   refs['viewer-source'].textContent = [`#${note.serial}`, note.videoTitle, formatTime(note.time),
     playlistTitles.get(note.playlistId) || (note.playlistTitle && ![note.playlistId, 'Playlist ' + note.playlistId].includes(note.playlistTitle) ? note.playlistTitle : ''), note.folderName].filter(Boolean).join(' · ');
-  refs['viewer-body'].textContent = note.body;
+  showStudyNote(refs['viewer-body'], note.body);
   refs['viewer-note'].hidden = !note.body;
   refs['viewer-topic'].replaceChildren(topicChip(note));
   refs['viewer-board'].hidden = !note.boardId;
@@ -1046,7 +1074,11 @@ async function printView() {
         article.append(img);
         await img.decode();
       }
-      if (note.body) article.append(node('p', {}, note.body));
+      if (note.body) {
+        const studyNote = node('div', { class: 'printed-study-note' });
+        showStudyNote(studyNote, note.body);
+        article.append(studyNote);
+      }
       if (note.topicName) article.append(node('p', {}, `Topic · ${note.topicName}`));
       if (note.tags.length) article.append(node('p', {}, note.tags.join(' · ')));
       if (!demo) article.append(node('a', { href: watchUrl(note) }, 'Open at timestamp'));

@@ -2,6 +2,36 @@ import { addNotes, deleteTopic, listTopics, readVideoPreview, videoCaptures } fr
 import { normalizeNote } from './lib/model.js';
 import { asDataUrl, imageBlob, makePreview } from './lib/images.js';
 
+const recorderPath = 'voice/offscreen.html';
+const recorderUrl = chrome.runtime.getURL(recorderPath);
+let openingRecorder;
+
+async function hasRecorder() {
+  if (chrome.runtime.getContexts) {
+    return (await chrome.runtime.getContexts({ contextTypes: ['OFFSCREEN_DOCUMENT'], documentUrls: [recorderUrl] })).length > 0;
+  }
+  return (await clients.matchAll()).some(client => client.url === recorderUrl);
+}
+
+async function voiceRequest(action, tab, id) {
+  if (!await hasRecorder()) {
+    if (action !== 'start') return;
+    openingRecorder ??= chrome.offscreen.createDocument({
+      url: recorderPath, reasons: ['USER_MEDIA', 'WORKERS'],
+      justification: 'Record speech on request and transcribe it locally for the capture editor.'
+    }).finally(() => { openingRecorder = undefined; });
+    await openingRecorder;
+  }
+  const result = await chrome.runtime.sendMessage({ target: 'whisper-recorder', action, tab, id });
+  if (!result?.ok) throw new Error(result?.error || 'The local dictation recorder is unavailable.');
+  return result.value;
+}
+
+chrome.tabs.onRemoved.addListener(tab => { voiceRequest('cancel', tab).catch(() => {}); });
+chrome.tabs.onUpdated.addListener((tab, change) => {
+  if (change.status === 'loading') voiceRequest('cancel', tab).catch(() => {});
+});
+
 const libraryUrl = chrome.runtime.getURL('library/index.html');
 
 function isYouTube(value) {
@@ -80,6 +110,11 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
     work = openLibrary();
   } else if (message.type === 'popup-capture' && popup) {
     work = chrome.tabs.query({ active: true, currentWindow: true }).then(([tab]) => startCapture(tab, message.mode));
+  } else if (message.type === 'whisper-setup' && youtube) {
+    work = chrome.tabs.create({ url: chrome.runtime.getURL('voice/setup.html'), openerTabId: sender.tab.id }).then(() => {});
+  } else if (message.type === 'whisper-control' && youtube
+    && ['start', 'finish', 'cancel'].includes(message.action) && /^[\da-f-]{36}$/i.test(message.id || '')) {
+    work = voiceRequest(message.action, sender.tab.id, message.id);
   } else if (message.type === 'visible-frame' && youtube) {
     work = visibleFrame(sender, message.rect);
   } else if (message.type === 'list-topics' && youtube) {

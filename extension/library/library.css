@@ -158,3 +158,9 @@ dialog h2, dialog h3, dialog p, dialog figure { margin: 0; }
   #printout p { white-space: pre-wrap; overflow-wrap: anywhere; }
   #printout a { color: #51429b; }
 }
+
+.dictated-heading { font-weight:700; margin-block:0.65em 0.15em; }
+.dictated-heading[aria-level="4"] { font-size:1.15em; }
+.dictated-point { display:grid; grid-template-columns:auto minmax(0,1fr); gap:0.4em;
+  margin-inline-start:min(calc(var(--point-depth) * 1em), 34%); }
+.printed-study-note { white-space:pre-wrap; overflow-wrap:anywhere; }

@@ -20,6 +20,27 @@ To update an unpacked installation, replace the files inside the folder Chrome a
 4. Switch between **Grid**, **List**, and **Study**. Grid has three card sizes, List fits more notes on screen, and Study shows larger screenshots with full note text. You can group by playlist or video and sort by date saved, playback timestamp, playlist position, or video title. Timestamp sorting compares positions from the start of each video. Playlist order compares lecture position first and timestamp within each lecture.
 5. Open a capture to read or edit it, download its image, or return to its exact playback timestamp. Use **←** and **→** in the viewer to revise the current selection. Press **/** in the library to focus search.
 
+## Dictate while capturing
+
+ScreenNotes pauses the lecture and focuses **Topic label** when the capture editor opens.
+
+**Built-in Whisper:** Select **Record with Whisper**. On first use, choose **Set up microphone**, allow access on the ScreenNotes setup page, then return to the lecture. Record the topic label, then press **Tab** to transcribe it and start recording the study note. Wait for **Recording study note** before speaking. Select **Finish dictation** to insert and format the note. Saving also finishes the recording. Each recording lasts up to one minute. The bundled English model runs offline without a separate app or API key.
+
+**Other dictation tools:** To use [Handy](https://github.com/cjpais/Handy) or system dictation, speak into the focused field and choose **Format spoken commands** on the study note. You can also open **Dictation commands** and select **Chrome dictation** if your browser supports it.
+
+| Say | Result |
+| --- | --- |
+| Heading one, Dynamics | Main heading |
+| Heading two, Examples | Subheading |
+| Pointer one, Find net force | Numbered point |
+| Pointer inside one, Choose an axis | First nested point |
+| Pointer inside inside two, Check the sign | Point two, two levels deep |
+| Pointer two, Check units | Return to the main list at point two |
+| Bullet point, Practice again | Unnumbered bullet |
+| New line or new paragraph | Line or paragraph break |
+
+**Esc** stops active dictation and keeps the text already inserted. An unfinished Whisper recording is discarded. Press **Esc** again to cancel the capture. ScreenNotes stores saved text with the capture and discards Whisper audio after processing. Chrome’s optional dictation mode may send audio to its speech recognition service. Commands use English.
+
 ## Evolving boards and revision
 
 - Open **Use an earlier screenshot** in the capture editor to inspect previous frames from the same lecture. **Add to a board series** keeps both frames. **Update an existing screenshot** keeps its number and organization, appends any new study note, and archives its previous frame and markup. Open **Frame history** in the viewer to preview or restore a version.
@@ -52,7 +73,7 @@ To run the browser smoke test with Node.js 24 and an installed Chromium browser 
 node scripts/browser-smoke.mjs "path/to/chromium"
 ```
 
-The smoke test uses a temporary browser profile and a synthetic YouTube lecture. It exercises the capture editor, image storage, library, and backup restore through the running extension.
+The smoke test uses a temporary browser profile and a synthetic YouTube lecture. Pass a path to the upstream whisper.cpp JFK WAV sample as a second argument to test bundled Whisper inference with network name resolution disabled. It exercises the capture editor, image storage, library, and backup restore through the running extension.
 
 ## Lecture map
 
